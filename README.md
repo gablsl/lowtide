@@ -59,7 +59,7 @@ It has four layers, and each one only knows the layers it needs:
 | Package | What it has | It can use |
 |---|---|---|
 | `domain` | Feeds, topics, articles, the expected errors, and interfaces for the outside world | Nothing else |
-| `application` | The use cases: follow a source, organize topics, refresh, today's edition | `domain` |
+| `application` | The use cases: follow a source, organize topics, refresh, mark as read, today's edition | `domain` |
 | `infrastructure` | PostgreSQL, HTTP and the hourly schedule | `application`, `domain` |
 | `web` | The REST endpoints | `application`, `domain` |
 
@@ -89,6 +89,7 @@ web/lib/         code without a subject: the API client, dates, the site name
 | `POST /api/v1/topics` | Creates a topic: `{"name": "Games"}` | 201, 400, 409 |
 | `PATCH /api/v1/topics/{id}` | Renames it, and its `slug` changes too | 200, 400, 404, 409 |
 | `DELETE /api/v1/topics/{id}` | Deletes it, if it has no sources | 204, 404, 409 |
+| `PATCH /api/v1/articles/{id}` | Marks an article as read or not: `{"read": true}` | 204, 400, 404 |
 | `GET /actuator/health` | Says if the API and the database work | 200, 503 |
 
 Errors use the standard [problem detail](https://www.rfc-editor.org/rfc/rfc9457) format, with the explanation in `detail`.

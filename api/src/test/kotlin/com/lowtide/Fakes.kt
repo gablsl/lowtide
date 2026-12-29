@@ -92,6 +92,12 @@ class FakeArticleRepository : ArticleRepository {
     /** The tests put here the articles of each topic. */
     val byTopic = mutableMapOf<Long, List<Article>>()
 
+    override fun setRead(id: Long, read: Boolean): Boolean {
+        val exists = byTopic.values.flatten().any { it.id == id }
+        byTopic.replaceAll { _, articles -> articles.map { if (it.id == id) it.copy(read = read) else it } }
+        return exists
+    }
+
     override fun findByTopic(topicId: Long, skip: Long, limit: Int) =
         byTopic[topicId].orEmpty().drop(skip.toInt()).take(limit)
 }
