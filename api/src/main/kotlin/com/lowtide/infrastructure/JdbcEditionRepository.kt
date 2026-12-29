@@ -7,7 +7,6 @@ import org.springframework.stereotype.Repository
 import java.sql.ResultSet
 import java.time.Instant
 import java.time.LocalDate
-import java.time.OffsetDateTime
 import java.time.ZoneOffset
 
 @Repository
@@ -71,17 +70,4 @@ class JdbcEditionRepository(private val jdbc: JdbcClient) : EditionRepository {
             .param("articleId", articleId)
             .update()
     }
-
-    private fun ResultSet.toArticle() = Article(
-        id = getLong("id"),
-        feedId = getLong("feed_id"),
-        source = getString("source"),
-        topic = getString("topic"),
-        title = getString("title"),
-        url = getString("url"),
-        excerpt = getString("excerpt"),
-        imageUrl = getString("image_url"),
-        publishedAt = getObject("published_at", OffsetDateTime::class.java).toInstant(),
-        read = getObject("read_at") != null,
-    )
 }

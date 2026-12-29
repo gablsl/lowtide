@@ -1,5 +1,6 @@
 package com.lowtide.web
 
+import com.lowtide.application.TopicPage
 import com.lowtide.domain.Article
 import com.lowtide.domain.Feed
 import com.lowtide.domain.Topic
@@ -47,8 +48,12 @@ data class ArticleResponse(
 
 data class EditionResponse(val articles: List<ArticleResponse>)
 
+data class TopicPageResponse(val topic: TopicResponse, val articles: List<ArticleResponse>, val hasOlder: Boolean)
+
 fun Feed.toResponse() = FeedResponse(id, name, topic.toResponse(), url, enabled, lastCheckedAt, lastError)
 
 fun Topic.toResponse() = TopicResponse(id, name, slug)
+
+fun TopicPage.toResponse() = TopicPageResponse(topic.toResponse(), articles.map { it.toResponse() }, hasOlder)
 
 fun Article.toResponse() = ArticleResponse(id, source, topic, title, url, excerpt, imageUrl, publishedAt)

@@ -84,6 +84,7 @@ web/lib/         code without a subject: the API client, dates, the site name
 | `DELETE /api/v1/feeds/{id}` | Removes the source and its articles | 204, 404 |
 | `POST /api/v1/feeds/refresh` | Checks every active source now | 200 |
 | `GET /api/v1/topics` | Lists the topics | 200 |
+| `GET /api/v1/topics/{slug}/articles?page=1` | The articles of a topic, 30 at a time | 200, 404 |
 | `POST /api/v1/topics` | Creates a topic: `{"name": "Games"}` | 201, 400, 409 |
 | `PATCH /api/v1/topics/{id}` | Renames it, and its `slug` changes too | 200, 400, 404, 409 |
 | `DELETE /api/v1/topics/{id}` | Deletes it, if it has no sources | 204, 404, 409 |

@@ -53,6 +53,9 @@ interface ArticleRepository {
 
     /** Returns false when an article with this URL was already saved. */
     fun add(feedId: Long, article: NewArticle): Boolean
+
+    /** The newest first, from the enabled feeds of the topic. Skips the first `skip` articles. */
+    fun findByTopic(topicId: Long, skip: Long, limit: Int): List<Article>
 }
 
 /** The articles chosen for each day. */

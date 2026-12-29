@@ -1,5 +1,6 @@
 package com.lowtide.infrastructure
 
+import com.lowtide.domain.Article
 import com.lowtide.domain.ArticleRepository
 import com.lowtide.domain.NewArticle
 import org.springframework.jdbc.core.simple.JdbcClient
@@ -31,4 +32,23 @@ class JdbcArticleRepository(private val jdbc: JdbcClient) : ArticleRepository {
             .param("imageUrl", article.imageUrl)
             .param("publishedAt", article.publishedAt.atOffset(ZoneOffset.UTC))
             .update() == 1
+
+    override fun findByTopic(topicId: Long, skip: Long, limit: Int): List<Article> =
+        jdbc.sql(
+            """
+            select articles.*, feeds.name as source, topics.name as topic
+            from articles
+            join feeds on feeds.id = articles.feed_id
+            join topics on topics.id = feeds.topic_id
+            where topics.id = :topicId
+              and feeds.enabled
+            order by articles.published_at desc, articles.id desc
+            limit :limit offset :skip
+            """,
+        )
+            .param("topicId", topicId)
+            .param("limit", limit)
+            .param("skip", skip)
+            .query { row: ResultSet, _: Int -> row.toArticle() }
+            .list()
 }

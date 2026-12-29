@@ -1,11 +1,14 @@
 package com.lowtide.web
 
+import com.lowtide.FakeArticleRepository
 import com.lowtide.FakeTopicRepository
+import com.lowtide.application.TopicPageService
 import com.lowtide.application.TopicService
 import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.header
@@ -18,7 +21,7 @@ class TopicControllerTest {
 
     private val topics = FakeTopicRepository()
     private val mvc: MockMvc = MockMvcBuilders
-        .standaloneSetup(TopicController(TopicService(topics)))
+        .standaloneSetup(TopicController(TopicService(topics), TopicPageService(topics, FakeArticleRepository())))
         .setControllerAdvice(ApiExceptionHandler())
         .build()
 
@@ -39,6 +42,17 @@ class TopicControllerTest {
         send(post("/api/v1/topics"), "!!!").andExpect(status().isBadRequest)
         send(post("/api/v1/topics"), "Games").andExpect(status().isCreated)
         send(post("/api/v1/topics"), "games").andExpect(status().isConflict)
+    }
+
+    @Test
+    fun `answers 200 for the page of a topic and 404 for one that doesn't exist`() {
+        topics.add("Games", "games")
+
+        mvc.perform(get("/api/v1/topics/games/articles"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.topic.name").value("Games"))
+            .andExpect(jsonPath("$.hasOlder").value(false))
+        mvc.perform(get("/api/v1/topics/other/articles")).andExpect(status().isNotFound)
     }
 
     @Test

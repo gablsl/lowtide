@@ -88,6 +88,12 @@ class FakeArticleRepository : ArticleRepository {
     override fun exists(url: String) = saved.containsKey(url)
 
     override fun add(feedId: Long, article: NewArticle) = saved.putIfAbsent(article.url, article) == null
+
+    /** The tests put here the articles of each topic. */
+    val byTopic = mutableMapOf<Long, List<Article>>()
+
+    override fun findByTopic(topicId: Long, skip: Long, limit: Int) =
+        byTopic[topicId].orEmpty().drop(skip.toInt()).take(limit)
 }
 
 class FakeEditionRepository(vararg articles: Article) : EditionRepository {
