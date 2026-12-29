@@ -21,7 +21,7 @@ You need [Docker](https://docs.docker.com/get-docker/).
 docker compose up --build
 ```
 
-Open http://localhost:3000. The first build takes a few minutes. Then a welcome screen asks for your first source, and its articles appear as soon as you add it. When today's edition is already full, a new source waits until tomorrow.
+Open http://localhost:3000. The first build takes a few minutes. Then a welcome screen helps you create your first topic and add a source to it. Its articles appear as soon as you add it. When today's edition is already full, a new source waits until tomorrow.
 
 | Command | What it does |
 |---|---|
@@ -68,7 +68,7 @@ The services depend on interfaces such as `FeedRepository`, and not on PostgreSQ
 
 ```
 web/app/         the pages: they only put the pieces together
-web/features/    one folder for each subject (edition, sources), with its components, types, API calls and tests
+web/features/    one folder for each subject (edition, topics, sources), with its components, types, API calls and tests
 web/components/  pieces that more than one feature uses
 web/lib/         code without a subject: the API client, dates, the site name
 ```

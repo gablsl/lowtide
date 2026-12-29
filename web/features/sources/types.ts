@@ -1,7 +1,9 @@
+import type { Topic } from "@/lib/topic";
+
 export type Feed = {
   id: number;
   name: string;
-  topic: string;
+  topic: Topic;
   url: string;
   enabled: boolean;
   lastCheckedAt: string | null;

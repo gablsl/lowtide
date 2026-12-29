@@ -2,10 +2,11 @@
 
 import { useState, useTransition } from "react";
 import type { ActionResult } from "@/lib/run-action";
-import { removeSource, setSourceEnabled } from "./actions";
+import type { Topic } from "@/lib/topic";
+import { moveSource, removeSource, setSourceEnabled } from "./actions";
 import type { Feed } from "./types";
 
-export function SourceRow({ feed, checked }: { feed: Feed; checked: string }) {
+export function SourceRow({ feed, topics, checked }: { feed: Feed; topics: Topic[]; checked: string }) {
   const [pending, startTransition] = useTransition();
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState("");
@@ -21,10 +22,24 @@ export function SourceRow({ feed, checked }: { feed: Feed; checked: string }) {
     <li className={`flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-5 ${pending ? "opacity-60" : ""}`}>
       <div className="min-w-0 flex-1 basis-40">
         <p className={`text-lg font-semibold ${feed.enabled ? "" : "text-mist"}`}>{feed.name}</p>
-        <p className="mt-1 text-sm text-mist">
-          <span className="mr-4 text-sand">{feed.topic}</span>
-          {feed.enabled ? checked : "Paused"}
-        </p>
+        <div className="mt-1 flex flex-wrap items-center gap-x-4 text-sm text-mist">
+          <select
+            aria-label={`Topic of ${feed.name}`}
+            value={feed.topic.id}
+            onChange={(event) => {
+              const topicId = Number(event.target.value);
+              run(() => moveSource(feed.id, topicId));
+            }}
+            className="-ml-1 max-w-full rounded bg-sea py-1 text-sand"
+          >
+            {topics.map((topic) => (
+              <option key={topic.id} value={topic.id}>
+                {topic.name}
+              </option>
+            ))}
+          </select>
+          <span>{feed.enabled ? checked : "Paused"}</span>
+        </div>
         {feed.enabled && feed.lastError && (
           <p className="mt-1 text-sm break-words text-coral">Last check failed: {feed.lastError}</p>
         )}
