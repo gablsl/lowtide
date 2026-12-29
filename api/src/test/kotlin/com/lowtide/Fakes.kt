@@ -1,0 +1,75 @@
+package com.lowtide
+
+import com.lowtide.domain.Article
+import com.lowtide.domain.ArticleRepository
+import com.lowtide.domain.Feed
+import com.lowtide.domain.FeedRepository
+import com.lowtide.domain.NewArticle
+import com.lowtide.domain.NewFeed
+import com.lowtide.domain.PageFetcher
+import com.lowtide.domain.PageUnavailableException
+import org.springframework.util.unit.DataSize
+import java.time.Duration
+import java.util.concurrent.ConcurrentHashMap
+
+/* Simple versions of the outside world, in memory. They make the tests fast and easy to read. */
+
+val testProperties = LowtideProperties(
+    edition = LowtideProperties.Edition(size = 10),
+    ingestion = LowtideProperties.Ingestion(interval = Duration.ofHours(1), articlesPerFeed = 2),
+    fetcher = LowtideProperties.Fetcher(Duration.ofSeconds(1), Duration.ofSeconds(1), DataSize.ofBytes(100)),
+)
+
+class FakeFeedRepository(vararg feeds: Feed) : FeedRepository {
+    private val saved = ConcurrentHashMap(feeds.associateBy { it.id })
+
+    override fun findAll() = saved.values.sortedBy { it.id }
+
+    override fun add(feed: NewFeed): Feed? {
+        if (saved.values.any { it.url == feed.url }) return null
+        return aFeed(id = saved.size + 1L, name = feed.name, topic = feed.topic, url = feed.url)
+            .also { saved[it.id] = it }
+    }
+
+    override fun setEnabled(id: Long, enabled: Boolean) =
+        saved.computeIfPresent(id) { _, feed -> feed.copy(enabled = enabled) }
+
+    override fun recordCheck(id: Long, error: String?) {
+        saved.computeIfPresent(id) { _, feed -> feed.copy(lastError = error) }
+    }
+
+    override fun delete(id: Long) = saved.remove(id) != null
+}
+
+class FakeArticleRepository : ArticleRepository {
+    val saved = ConcurrentHashMap<String, NewArticle>()
+
+    override fun exists(url: String) = saved.containsKey(url)
+
+    override fun add(feedId: Long, article: NewArticle) = saved.putIfAbsent(article.url, article) == null
+
+    override fun findEdition(size: Int): List<Article> = emptyList()
+}
+
+/** Answers with the given pages. Any other address is unavailable. */
+class FakePageFetcher(private val pages: Map<String, String>) : PageFetcher {
+    override fun fetch(url: String): ByteArray =
+        pages[url]?.toByteArray() ?: throw PageUnavailableException("Couldn't open $url")
+}
+
+fun aFeed(
+    id: Long = 1,
+    name: String = "Blog",
+    topic: String = "Tech",
+    url: String = "https://blog.example/feed",
+    enabled: Boolean = true,
+) = Feed(id, name, topic, url, enabled, lastCheckedAt = null, lastError = null)
+
+/** An RSS feed with one article for each day given. */
+fun rss(title: String, vararg days: Int): String {
+    val items = days.joinToString("") { day ->
+        """<item><title>Day $day</title><link>https://blog.example/$day</link>
+           <pubDate>${"%02d".format(day)} Dec 2026 10:00:00 GMT</pubDate></item>"""
+    }
+    return "<rss><channel><title>$title</title>$items</channel></rss>"
+}

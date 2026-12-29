@@ -1,0 +1,46 @@
+package com.lowtide.web
+
+import com.lowtide.domain.Article
+import com.lowtide.domain.Feed
+import jakarta.validation.constraints.NotBlank
+import jakarta.validation.constraints.Size
+import java.time.Instant
+
+/*
+ * What goes in and out of the API. It is separate from the domain, so we can
+ * change the code inside without breaking who uses the API.
+ */
+
+data class FollowFeedRequest(
+    @field:NotBlank @field:Size(max = 2000) val url: String,
+    @field:NotBlank @field:Size(max = 60) val topic: String,
+)
+
+data class UpdateFeedRequest(val enabled: Boolean)
+
+data class FeedResponse(
+    val id: Long,
+    val name: String,
+    val topic: String,
+    val url: String,
+    val enabled: Boolean,
+    val lastCheckedAt: Instant?,
+    val lastError: String?,
+)
+
+data class ArticleResponse(
+    val id: Long,
+    val source: String,
+    val topic: String,
+    val title: String,
+    val url: String,
+    val excerpt: String,
+    val imageUrl: String?,
+    val publishedAt: Instant,
+)
+
+data class EditionResponse(val articles: List<ArticleResponse>)
+
+fun Feed.toResponse() = FeedResponse(id, name, topic, url, enabled, lastCheckedAt, lastError)
+
+fun Article.toResponse() = ArticleResponse(id, source, topic, title, url, excerpt, imageUrl, publishedAt)

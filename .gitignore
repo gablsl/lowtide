@@ -1,0 +1,13 @@
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+build/
+api/bin/
+.gradle/
+.kotlin/
+.idea/
+.env*
+.DS_Store
+*:Zone.Identifier
+!.env.example

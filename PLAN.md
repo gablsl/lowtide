@@ -1,0 +1,60 @@
+# Plan
+
+## Goal
+
+Stay informed about subjects I like without being pulled into bad news.
+
+When deciding about a feature, ask: **does this make the page calmer, or more useful, without making it louder?** If not, leave it out.
+
+## Version 0.1: the MVP (done)
+
+- [x] Read RSS and Atom feeds and save the articles without duplicates
+- [x] Show a daily edition that ends
+- [x] Add, pause and remove sources in Settings
+- [x] Find the feed from a normal site address
+- [x] Check for news every hour
+- [x] Dark sea theme, for desktop and mobile
+
+## Decisions
+
+| Decision | Why |
+|---|---|
+| A separate Spring Boot + Kotlin API, not only Next.js | Next.js alone would be simpler. The API is here to practice backend work. |
+| At most 10 articles, with an end | Endless pages are made to keep people scrolling. |
+| Articles open on the original site | The authors keep their readers, and we only store a title, a short excerpt and an image link. |
+| Sources take turns in the edition | Ordering only by date would hide sites that post rarely. |
+| Sources are in the database, not in a config file | They can be changed in Settings without a restart. |
+| Four layers with interfaces for the outside world | The project will grow and go to a server. The rules can be tested without a database, and a piece can change without touching the others. |
+| One API, not microservices | One person and one database. Microservices would only add work. |
+| Covers come from the article page | The images inside feeds are often missing, small, or a chart. |
+| Plain SQL with `JdbcClient`, not JPA | There are two tables. The SQL is short, and it's good to see it. |
+| No Redis and no Kafka | One user and a few feeds don't need them. |
+| Only runs on my computer for now | It needs a login before it goes to the VPS. See [SECURITY.md](SECURITY.md). |
+
+## Next
+
+Use version 0.1 for a week first. Then choose **one** item, starting with what bothered you most.
+
+### 0.2: calmer
+
+- [ ] **Calm filter:** words to hide, edited in Settings. Keep a list of what was hidden, because "kill a process" is not bad news.
+- [ ] **Save for later:** keep an article after it leaves the edition.
+
+### 0.3: ready for the VPS
+
+- [x] Database migrations (Flyway)
+- [x] Protection against private addresses and very big downloads
+- [x] Health checks, and automatic tests on GitHub
+- [ ] **Repository tests with Testcontainers:** the SQL is the part without automatic tests.
+- [ ] **Login** with Spring Security
+- [ ] **HTTPS** with Caddy or Nginx in front of the page
+- [ ] **Backups** of the database
+
+### Later, maybe
+
+- [ ] A morning email with the edition
+- [ ] Newsletters that don't have a feed
+
+### Not planned
+
+Comments, likes, notifications, breaking news, recommendations by algorithm.
