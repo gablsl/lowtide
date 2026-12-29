@@ -1,6 +1,6 @@
-import { Settings } from "lucide-react";
 import Link from "next/link";
 import { Message } from "@/components/message";
+import { SettingsLink } from "@/components/settings-link";
 import { SiteHeader } from "@/components/site-header";
 import { getEdition } from "@/features/edition/api";
 import { Edition } from "@/features/edition/edition";
@@ -21,14 +21,7 @@ export default async function HomePage() {
   return (
     <>
       <SiteHeader>
-        <Link
-          href="/settings"
-          aria-label="Settings"
-          title="Settings"
-          className="group rounded-lg p-2.5 text-mist transition-colors hover:bg-shallow hover:text-foam"
-        >
-          <Settings aria-hidden className="size-6 transition-transform duration-500 ease-out group-hover:rotate-60" />
-        </Link>
+        <SettingsLink />
       </SiteHeader>
 
       <main className="mx-auto max-w-6xl px-5 pt-2 md:px-8 md:pt-6">

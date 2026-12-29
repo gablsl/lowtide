@@ -1,10 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
+import { FIELD } from "@/lib/field";
 import { addSource } from "./actions";
-
-const FIELD =
-  "mt-2 w-full rounded-lg border border-ripple bg-shallow px-4 py-3 font-normal placeholder:text-mist/70 focus:border-sand focus:outline-none";
 
 export function AddSourceForm({ topics }: { topics: string[] }) {
   const [result, action, pending] = useActionState(addSource, null);
@@ -14,11 +12,11 @@ export function AddSourceForm({ topics }: { topics: string[] }) {
       <div className="grid gap-5 sm:grid-cols-[2fr_1fr]">
         <label className="font-medium">
           Site or feed address
-          <input name="url" defaultValue={result?.url} required inputMode="url" autoComplete="off" placeholder="github.blog" className={FIELD} />
+          <input name="url" defaultValue={result?.url} required inputMode="url" autoComplete="off" placeholder="github.blog" className={`mt-2 ${FIELD}`} />
         </label>
         <label className="font-medium">
           Topic
-          <input name="topic" defaultValue={result?.topic} required autoComplete="off" list="topics" placeholder="Engineering" className={FIELD} />
+          <input name="topic" defaultValue={result?.topic} required autoComplete="off" list="topics" placeholder="Engineering" className={`mt-2 ${FIELD}`} />
         </label>
         <datalist id="topics">
           {topics.map((topic) => (

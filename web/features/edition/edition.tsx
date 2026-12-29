@@ -1,7 +1,7 @@
+import { ArticleGrid } from "./article-grid";
 import { Highlight } from "./highlight";
 import { layOut } from "./layout";
 import { SideStory } from "./side-story";
-import { StoryCard } from "./story-card";
 import type { Article } from "./types";
 
 export function Edition({ articles }: { articles: Article[] }) {
@@ -23,10 +23,8 @@ export function Edition({ articles }: { articles: Article[] }) {
       </div>
 
       {below.length > 0 && (
-        <div className="mt-16 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-          {below.map((article) => (
-            <StoryCard key={article.id} article={article} />
-          ))}
+        <div className="mt-16">
+          <ArticleGrid articles={below} />
         </div>
       )}
     </>

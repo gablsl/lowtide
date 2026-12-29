@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { type ActionResult, removeSource, setSourceEnabled } from "./actions";
+import type { ActionResult } from "@/lib/run-action";
+import { removeSource, setSourceEnabled } from "./actions";
 import type { Feed } from "./types";
 
 export function SourceRow({ feed, checked }: { feed: Feed; checked: string }) {
