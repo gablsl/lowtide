@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { GenericCover } from "./generic-cover";
+import { GenericCover } from "@/components/generic-cover";
 
 type Props = { src: string | null; className?: string };
 

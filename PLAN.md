@@ -24,6 +24,7 @@ When deciding about a feature, ask: **does this make the page calmer, or more us
 | Articles open on the original site | The authors keep their readers, and we only store a title, a short excerpt and an image link. |
 | Sources take turns in the edition | Ordering only by date would hide sites that post rarely. |
 | Sources are in the database, not in a config file | They can be changed in Settings without a restart. |
+| No default sources, and a welcome screen instead | The page should only show what I chose, from the first day. |
 | Four layers with interfaces for the outside world | The project will grow and go to a server. The rules can be tested without a database, and a piece can change without touching the others. |
 | One API, not microservices | One person and one database. Microservices would only add work. |
 | Covers come from the article page | The images inside feeds are often missing, small, or a chart. |

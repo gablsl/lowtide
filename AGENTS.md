@@ -45,7 +45,7 @@ Before you say that something is done, run the commands for the part you changed
 - SQL values always go in with `.param()`. Never build SQL by joining strings.
 - An error in one feed must never stop the others.
 - When a feed is read wrongly, first add a test to `FeedParserTest` with a small piece of the real XML, then fix it.
-- To change a table, add a new migration (`V3__...sql`). **Never edit a migration that already ran.**
+- To change a table, add a new migration (`V4__...sql`). **Never edit a migration that already ran.**
 - REST: nouns in the plural, the right status code, and errors as `ProblemDetail`. A new expected error goes in `domain/Exceptions.kt` and gets its status in `ApiExceptionHandler`.
 - Every rule needs a unit test. In the API, use the classes in `Fakes.kt` instead of a mock library.
 

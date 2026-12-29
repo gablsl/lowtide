@@ -20,7 +20,7 @@ You need [Docker](https://docs.docker.com/get-docker/).
 docker compose up --build
 ```
 
-Open http://localhost:3000. The first build takes a few minutes, and the first articles arrive a few seconds after the API starts.
+Open http://localhost:3000. The first build takes a few minutes. Then a welcome screen asks for your first source, and its articles appear as soon as you add it.
 
 | Command | What it does |
 |---|---|
@@ -86,7 +86,7 @@ Errors use the standard [problem detail](https://www.rfc-editor.org/rfc/rfc9457)
 
 ### Database
 
-Flyway runs the files in `api/src/main/resources/db/migration` in order, each one only once. To change a table, **add a new file** (`V3__...sql`). Never edit one that already ran.
+Flyway runs the files in `api/src/main/resources/db/migration` in order, each one only once. To change a table, **add a new file** (`V4__...sql`). Never edit one that already ran.
 
 ## Develop
 
