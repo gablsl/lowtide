@@ -7,7 +7,7 @@ import type { Article } from "./types";
 export function StoryCard({ article }: { article: Article }) {
   return (
     <article>
-      <ArticleLink href={article.url} className="block">
+      <ArticleLink article={article} className="block">
         <Cover src={article.imageUrl} className="aspect-video w-full rounded-2xl" />
         <ArticleTitle className="mt-5 line-clamp-3 text-2xl font-medium leading-snug">{article.title}</ArticleTitle>
         <ArticleMeta article={article} />
