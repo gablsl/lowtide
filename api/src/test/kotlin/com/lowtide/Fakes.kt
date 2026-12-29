@@ -9,6 +9,8 @@ import com.lowtide.domain.NewArticle
 import com.lowtide.domain.NewFeed
 import com.lowtide.domain.PageFetcher
 import com.lowtide.domain.PageUnavailableException
+import com.lowtide.domain.Topic
+import com.lowtide.domain.TopicRepository
 import org.springframework.util.unit.DataSize
 import java.time.Duration
 import java.time.Instant
@@ -24,23 +26,58 @@ val testProperties = LowtideProperties(
     fetcher = LowtideProperties.Fetcher(Duration.ofSeconds(1), Duration.ofSeconds(1), DataSize.ofBytes(100)),
 )
 
-class FakeFeedRepository(vararg feeds: Feed) : FeedRepository {
+class FakeFeedRepository(
+    vararg feeds: Feed,
+    private val topics: FakeTopicRepository = FakeTopicRepository(),
+) : FeedRepository {
     private val saved = ConcurrentHashMap(feeds.associateBy { it.id })
 
     override fun findAll() = saved.values.sortedBy { it.id }
 
+    override fun findById(id: Long) = saved[id]
+
     override fun add(feed: NewFeed): Feed? {
         if (saved.values.any { it.url == feed.url }) return null
-        return aFeed(id = saved.size + 1L, name = feed.name, topic = feed.topic, url = feed.url)
+        return aFeed(id = saved.size + 1L, name = feed.name, topic = topics.use(feed.topicId), url = feed.url)
             .also { saved[it.id] = it }
     }
 
     override fun setEnabled(id: Long, enabled: Boolean) =
         saved.computeIfPresent(id) { _, feed -> feed.copy(enabled = enabled) }
 
+    override fun setTopic(id: Long, topicId: Long) =
+        saved.computeIfPresent(id) { _, feed -> feed.copy(topic = topics.use(topicId)) }
+
     override fun recordCheck(id: Long, error: String?) {
         saved.computeIfPresent(id) { _, feed -> feed.copy(lastError = error) }
     }
+
+    override fun delete(id: Long) = saved.remove(id) != null
+}
+
+class FakeTopicRepository : TopicRepository {
+    private val saved = mutableMapOf<Long, Topic>()
+    private val withFeeds = mutableSetOf<Long>()
+    private var lastId = 0L
+
+    /** Called when a feed gets this topic. */
+    fun use(id: Long): Topic = saved.getValue(id).also { withFeeds += id }
+
+    override fun findAll() = saved.values.sortedBy { it.name }
+
+    override fun findById(id: Long) = saved[id]
+
+    override fun findBySlug(slug: String) = saved.values.find { it.slug == slug }
+
+    override fun add(name: String, slug: String): Topic? {
+        if (findBySlug(slug) != null) return null
+        return Topic(++lastId, name, slug).also { saved[it.id] = it }
+    }
+
+    override fun rename(id: Long, name: String, slug: String) =
+        saved.computeIfPresent(id) { _, topic -> topic.copy(name = name, slug = slug) }
+
+    override fun hasFeeds(id: Long) = id in withFeeds
 
     override fun delete(id: Long) = saved.remove(id) != null
 }
@@ -82,7 +119,7 @@ class FakePageFetcher(private val pages: Map<String, String>) : PageFetcher {
 fun aFeed(
     id: Long = 1,
     name: String = "Blog",
-    topic: String = "Tech",
+    topic: Topic = Topic(1, "Tech", "tech"),
     url: String = "https://blog.example/feed",
     enabled: Boolean = true,
 ) = Feed(id, name, topic, url, enabled, lastCheckedAt = null, lastError = null)

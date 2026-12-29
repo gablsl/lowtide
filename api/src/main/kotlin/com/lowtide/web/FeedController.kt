@@ -26,13 +26,13 @@ class FeedController(private val feeds: FeedService, private val ingestion: Inge
 
     @PostMapping
     fun follow(@Valid @RequestBody request: FollowFeedRequest): ResponseEntity<FeedResponse> {
-        val feed = feeds.follow(request.url, request.topic)
+        val feed = feeds.follow(request.url, request.topicId)
         return ResponseEntity.created(URI.create("/api/v1/feeds/${feed.id}")).body(feed.toResponse())
     }
 
     @PatchMapping("/{id}")
     fun update(@PathVariable("id") id: Long, @RequestBody request: UpdateFeedRequest): FeedResponse =
-        feeds.setEnabled(id, request.enabled).toResponse()
+        feeds.update(id, request.enabled, request.topicId).toResponse()
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

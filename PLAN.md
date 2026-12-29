@@ -24,6 +24,8 @@ When deciding about a feature, ask: **does this make the page calmer, or more us
 | Articles open on the original site | The authors keep their readers, and we only store a title, a short excerpt and an image link. |
 | Topics take turns in the edition, and then the sources inside each topic | Ordering only by date would hide sites that post rarely, and a topic with many sources would hide the others. |
 | The edition is saved for the day, with articles from the last 14 days | "You're all caught up" is only true if the page doesn't refill. |
+| Topics are created on their own, and each source belongs to one | They are different things. A typing mistake while adding a source would create a new topic. |
+| A topic with sources can't be deleted | Removing a source deletes its articles, so deleting a topic could lose a lot by accident. |
 | Sources are in the database, not in a config file | They can be changed in Settings without a restart. |
 | No default sources, and a welcome screen instead | The page should only show what I chose, from the first day. |
 | Four layers with interfaces for the outside world | The project will grow and go to a server. The rules can be tested without a database, and a piece can change without touching the others. |

@@ -7,8 +7,7 @@ import com.lowtide.domain.Article
  * and a source that posts every day doesn't hide one that posts once a month.
  */
 fun pickArticles(candidates: List<Article>, places: Int): List<Article> {
-    // The topic is typed by hand, so "Games" and "games" are the same one.
-    val topics = candidates.groupBy { it.topic.lowercase() }.values
+    val topics = candidates.groupBy { it.topic }.values
     val sourcesTookTurns = topics.map { articles ->
         takeTurns(articles.groupBy { it.feedId }.values.map { feed -> feed.sortedByDescending { it.publishedAt } })
     }

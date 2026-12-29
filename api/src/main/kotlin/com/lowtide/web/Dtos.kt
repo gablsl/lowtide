@@ -2,6 +2,7 @@ package com.lowtide.web
 
 import com.lowtide.domain.Article
 import com.lowtide.domain.Feed
+import com.lowtide.domain.Topic
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Size
 import java.time.Instant
@@ -13,15 +14,20 @@ import java.time.Instant
 
 data class FollowFeedRequest(
     @field:NotBlank @field:Size(max = 2000) val url: String,
-    @field:NotBlank @field:Size(max = 60) val topic: String,
+    val topicId: Long,
 )
 
-data class UpdateFeedRequest(val enabled: Boolean)
+/** What is missing doesn't change. */
+data class UpdateFeedRequest(val enabled: Boolean? = null, val topicId: Long? = null)
+
+data class TopicRequest(@field:NotBlank @field:Size(max = 60) val name: String)
+
+data class TopicResponse(val id: Long, val name: String, val slug: String)
 
 data class FeedResponse(
     val id: Long,
     val name: String,
-    val topic: String,
+    val topic: TopicResponse,
     val url: String,
     val enabled: Boolean,
     val lastCheckedAt: Instant?,
@@ -41,6 +47,8 @@ data class ArticleResponse(
 
 data class EditionResponse(val articles: List<ArticleResponse>)
 
-fun Feed.toResponse() = FeedResponse(id, name, topic, url, enabled, lastCheckedAt, lastError)
+fun Feed.toResponse() = FeedResponse(id, name, topic.toResponse(), url, enabled, lastCheckedAt, lastError)
+
+fun Topic.toResponse() = TopicResponse(id, name, slug)
 
 fun Article.toResponse() = ArticleResponse(id, source, topic, title, url, excerpt, imageUrl, publishedAt)

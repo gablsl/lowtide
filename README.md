@@ -57,8 +57,8 @@ It has four layers, and each one only knows the layers it needs:
 
 | Package | What it has | It can use |
 |---|---|---|
-| `domain` | Feeds, articles, the expected errors, and interfaces for the outside world | Nothing else |
-| `application` | The use cases: follow a source, refresh, today's edition | `domain` |
+| `domain` | Feeds, topics, articles, the expected errors, and interfaces for the outside world | Nothing else |
+| `application` | The use cases: follow a source, organize topics, refresh, today's edition | `domain` |
 | `infrastructure` | PostgreSQL, HTTP and the hourly schedule | `application`, `domain` |
 | `web` | The REST endpoints | `application`, `domain` |
 
@@ -79,17 +79,21 @@ web/lib/         code without a subject: the API client, dates, the site name
 |---|---|---|
 | `GET /api/v1/edition` | Today's articles | 200 |
 | `GET /api/v1/feeds` | Lists the sources | 200 |
-| `POST /api/v1/feeds` | Follows a source: `{"url": "github.blog", "topic": "Engineering"}` | 201, 400, 409, 422 |
-| `PATCH /api/v1/feeds/{id}` | Pauses or resumes: `{"enabled": false}` | 200, 404 |
+| `POST /api/v1/feeds` | Follows a source, in a topic that exists: `{"url": "github.blog", "topicId": 1}` | 201, 400, 404, 409, 422 |
+| `PATCH /api/v1/feeds/{id}` | Pauses, resumes or changes the topic: `{"enabled": false}`, `{"topicId": 2}` | 200, 400, 404 |
 | `DELETE /api/v1/feeds/{id}` | Removes the source and its articles | 204, 404 |
 | `POST /api/v1/feeds/refresh` | Checks every active source now | 200 |
+| `GET /api/v1/topics` | Lists the topics | 200 |
+| `POST /api/v1/topics` | Creates a topic: `{"name": "Games"}` | 201, 400, 409 |
+| `PATCH /api/v1/topics/{id}` | Renames it, and its `slug` changes too | 200, 400, 404, 409 |
+| `DELETE /api/v1/topics/{id}` | Deletes it, if it has no sources | 204, 404, 409 |
 | `GET /actuator/health` | Says if the API and the database work | 200, 503 |
 
 Errors use the standard [problem detail](https://www.rfc-editor.org/rfc/rfc9457) format, with the explanation in `detail`.
 
 ### Database
 
-Flyway runs the files in `api/src/main/resources/db/migration` in order, each one only once. To change a table, **add a new file** (`V5__...sql`). Never edit one that already ran.
+Flyway runs the files in `api/src/main/resources/db/migration` in order, each one only once. To change a table, **add a new file** (`V6__...sql`). Never edit one that already ran.
 
 ## Develop
 

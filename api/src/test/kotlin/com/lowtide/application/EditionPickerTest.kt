@@ -36,17 +36,6 @@ class EditionPickerTest {
     }
 
     @Test
-    fun `the same topic can be written with capital letters or not`() {
-        val articles = listOf(
-            article(1, feedId = 1, "Games", hour = 9),
-            article(2, feedId = 2, "games", hour = 8),
-            article(3, feedId = 3, "Travel", hour = 1),
-        )
-
-        assertEquals(listOf(1L, 3L), pickArticles(articles, places = 2).map { it.id })
-    }
-
-    @Test
     fun `works without articles`() {
         assertEquals(emptyList(), pickArticles(emptyList(), places = 10))
     }

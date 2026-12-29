@@ -11,16 +11,40 @@ import java.time.LocalDate
 interface FeedRepository {
     fun findAll(): List<Feed>
 
+    fun findById(id: Long): Feed?
+
     /** Returns null when a feed with this URL already exists. */
     fun add(feed: NewFeed): Feed?
 
     /** Returns the updated feed, or null when it doesn't exist. */
     fun setEnabled(id: Long, enabled: Boolean): Feed?
 
+    /** Returns the updated feed, or null when it doesn't exist. */
+    fun setTopic(id: Long, topicId: Long): Feed?
+
     /** `error` is null when the check worked. */
     fun recordCheck(id: Long, error: String?)
 
     /** Also deletes the articles of the feed. Returns false when it doesn't exist. */
+    fun delete(id: Long): Boolean
+}
+
+interface TopicRepository {
+    fun findAll(): List<Topic>
+
+    fun findById(id: Long): Topic?
+
+    fun findBySlug(slug: String): Topic?
+
+    /** Returns null when a topic with this slug already exists. */
+    fun add(name: String, slug: String): Topic?
+
+    /** Returns the updated topic, or null when it doesn't exist. */
+    fun rename(id: Long, name: String, slug: String): Topic?
+
+    fun hasFeeds(id: Long): Boolean
+
+    /** Returns false when it doesn't exist. */
     fun delete(id: Long): Boolean
 }
 
