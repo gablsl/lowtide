@@ -7,4 +7,5 @@ export type Article = {
   excerpt: string;
   imageUrl: string | null;
   publishedAt: string;
+  read: boolean;
 };

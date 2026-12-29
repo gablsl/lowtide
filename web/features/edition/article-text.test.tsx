@@ -12,6 +12,7 @@ test("the date can be read by programs, and shows in full when you point at it",
     excerpt: "",
     imageUrl: null,
     publishedAt: "2026-12-24T12:00:00Z",
+    read: false,
   };
   const time = render(<ArticleMeta article={article} />).container.querySelector("time");
 

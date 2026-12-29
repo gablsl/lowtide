@@ -15,7 +15,7 @@ export function Cover({ src, className = "", loadFirst = false }: Props) {
   }
 
   return (
-    <div className={`relative overflow-hidden bg-shallow ${className}`}>
+    <div className={`relative overflow-hidden bg-shallow transition-opacity duration-500 group-data-read:opacity-45 ${className}`}>
       {src && !failed ? (
         // A plain <img>, because next/image needs every site listed in the config.
         // eslint-disable-next-line @next/next/no-img-element

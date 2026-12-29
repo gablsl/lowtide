@@ -7,7 +7,7 @@ import type { Article } from "./types";
 export function SideStory({ article }: { article: Article }) {
   return (
     <article>
-      <ArticleLink href={article.url} className="flex items-center gap-5">
+      <ArticleLink article={article} className="flex items-center gap-5">
         <div className="min-w-0 flex-1">
           <ArticleTitle className="line-clamp-3 text-xl leading-snug">{article.title}</ArticleTitle>
           <ArticleMeta article={article} />

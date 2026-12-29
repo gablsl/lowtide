@@ -54,6 +54,9 @@ interface ArticleRepository {
     /** Returns false when an article with this URL was already saved. */
     fun add(feedId: Long, article: NewArticle): Boolean
 
+    /** Returns false when the article doesn't exist. */
+    fun setRead(id: Long, read: Boolean): Boolean
+
     /** The newest first, from the enabled feeds of the topic. Skips the first `skip` articles. */
     fun findByTopic(topicId: Long, skip: Long, limit: Int): List<Article>
 }

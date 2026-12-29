@@ -33,6 +33,13 @@ class JdbcArticleRepository(private val jdbc: JdbcClient) : ArticleRepository {
             .param("publishedAt", article.publishedAt.atOffset(ZoneOffset.UTC))
             .update() == 1
 
+    /** Reading it again keeps the first date. */
+    override fun setRead(id: Long, read: Boolean): Boolean =
+        jdbc.sql("update articles set read_at = case when :read then coalesce(read_at, now()) end where id = :id")
+            .param("read", read)
+            .param("id", id)
+            .update() == 1
+
     override fun findByTopic(topicId: Long, skip: Long, limit: Int): List<Article> =
         jdbc.sql(
             """

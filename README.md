@@ -10,6 +10,7 @@ Normal news sites show whatever gets clicks, and a lot of it is bad news. Lowtid
 - **Follow any site with an RSS feed.** Paste the address of the site, and Lowtide finds its feed.
 - **One edition for each day.** Once its 10 places are full, it doesn't change until tomorrow.
 - **A fair edition.** Topics take turns, and so do the sources inside each topic, so a busy one doesn't hide the others. Articles older than 14 days stay out.
+- **Read articles don't come back.** One you opened is dimmed, and the home page never shows it on another day. The page of its topic keeps it.
 - **Updates by itself**, when it starts and then every hour.
 - **Pause or remove** sources in Settings, and see which ones failed.
 - **One broken site never stops the others.**
@@ -59,7 +60,7 @@ It has four layers, and each one only knows the layers it needs:
 | Package | What it has | It can use |
 |---|---|---|
 | `domain` | Feeds, topics, articles, the expected errors, and interfaces for the outside world | Nothing else |
-| `application` | The use cases: follow a source, organize topics, refresh, today's edition | `domain` |
+| `application` | The use cases: follow a source, organize topics, refresh, mark as read, today's edition | `domain` |
 | `infrastructure` | PostgreSQL, HTTP and the hourly schedule | `application`, `domain` |
 | `web` | The REST endpoints | `application`, `domain` |
 
@@ -89,6 +90,7 @@ web/lib/         code without a subject: the API client, dates, the site name
 | `POST /api/v1/topics` | Creates a topic: `{"name": "Games"}` | 201, 400, 409 |
 | `PATCH /api/v1/topics/{id}` | Renames it, and its `slug` changes too | 200, 400, 404, 409 |
 | `DELETE /api/v1/topics/{id}` | Deletes it, if it has no sources | 204, 404, 409 |
+| `PATCH /api/v1/articles/{id}` | Marks an article as read or not: `{"read": true}` | 204, 400, 404 |
 | `GET /actuator/health` | Says if the API and the database work | 200, 503 |
 
 Errors use the standard [problem detail](https://www.rfc-editor.org/rfc/rfc9457) format, with the explanation in `detail`.

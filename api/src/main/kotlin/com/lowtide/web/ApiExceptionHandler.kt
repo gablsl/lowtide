@@ -1,5 +1,6 @@
 package com.lowtide.web
 
+import com.lowtide.domain.ArticleNotFoundException
 import com.lowtide.domain.FeedAlreadyExistsException
 import com.lowtide.domain.FeedNotFoundException
 import com.lowtide.domain.InvalidTopicNameException
@@ -28,7 +29,7 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
 
     // No "else": if someone adds a new exception, the compiler asks for its status here.
     private fun statusOf(error: LowtideException): HttpStatus = when (error) {
-        is FeedNotFoundException, is TopicNotFoundException -> HttpStatus.NOT_FOUND
+        is FeedNotFoundException, is TopicNotFoundException, is ArticleNotFoundException -> HttpStatus.NOT_FOUND
         is FeedAlreadyExistsException, is TopicAlreadyExistsException, is TopicInUseException -> HttpStatus.CONFLICT
         is InvalidTopicNameException -> HttpStatus.BAD_REQUEST
         is UnreadableFeedException, is PageUnavailableException -> HttpStatus.UNPROCESSABLE_CONTENT

@@ -8,6 +8,7 @@ import HomePage from "./page";
 vi.mock("@/features/edition/api", () => ({ getEdition: vi.fn() }));
 vi.mock("@/features/sources/api", () => ({ getFeeds: vi.fn() }));
 vi.mock("@/features/topics/api", () => ({ getTopics: vi.fn() }));
+vi.mock("@/features/edition/actions", () => ({ markAsRead: vi.fn() }));
 // The forms import the actions, and the actions import code that only runs on the server.
 vi.mock("@/features/topics/actions", () => ({ addTopic: vi.fn() }));
 vi.mock("@/features/sources/actions", () => ({ addSource: vi.fn() }));

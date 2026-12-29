@@ -35,6 +35,8 @@ data class FeedResponse(
     val lastError: String?,
 )
 
+data class UpdateArticleRequest(val read: Boolean)
+
 data class ArticleResponse(
     val id: Long,
     val source: String,
@@ -44,6 +46,7 @@ data class ArticleResponse(
     val excerpt: String,
     val imageUrl: String?,
     val publishedAt: Instant,
+    val read: Boolean,
 )
 
 data class EditionResponse(val articles: List<ArticleResponse>)
@@ -56,4 +59,4 @@ fun Topic.toResponse() = TopicResponse(id, name, slug)
 
 fun TopicPage.toResponse() = TopicPageResponse(topic.toResponse(), articles.map { it.toResponse() }, hasOlder)
 
-fun Article.toResponse() = ArticleResponse(id, source, topic, title, url, excerpt, imageUrl, publishedAt)
+fun Article.toResponse() = ArticleResponse(id, source, topic, title, url, excerpt, imageUrl, publishedAt, read)

@@ -26,6 +26,7 @@ When deciding about a feature, ask: **does this make the page calmer, or more us
 | The edition is saved for the day, with articles from the last 14 days | "You're all caught up" is only true if the page doesn't refill. |
 | Topics are created on their own, and each source belongs to one | They are different things. A typing mistake while adding a source would create a new topic. |
 | Each topic has a page with all its articles | The daily edition stays short, and nothing important is hidden. |
+| A read article stays in today's edition, dimmed | If another one took its place, the page would never end. |
 | A topic with sources can't be deleted | Removing a source deletes its articles, so deleting a topic could lose a lot by accident. |
 | Sources are in the database, not in a config file | They can be changed in Settings without a restart. |
 | No default sources, and a welcome screen instead | The page should only show what I chose, from the first day. |
@@ -43,7 +44,9 @@ Use version 0.1 for a week first. Then choose **one** item, starting with what b
 ### 0.2: calmer
 
 - [ ] **Calm filter:** words to hide, edited in Settings. Keep a list of what was hidden, because "kill a process" is not bad news.
-- [ ] **Save for later:** keep an article after it leaves the edition.
+- [x] One edition for each day, shared between topics
+- [x] Topics with their own pages, managed in Settings
+- [x] Read articles don't come back
 
 ### 0.3: ready for the VPS
 
@@ -52,6 +55,7 @@ Use version 0.1 for a week first. Then choose **one** item, starting with what b
 - [x] Health checks, and automatic tests on GitHub
 - [ ] **Repository tests with Testcontainers:** the SQL is the part without automatic tests.
 - [ ] **Login** with Spring Security
+- [ ] **Favorites**, after the login: articles that are never deleted. Today, removing a source deletes its articles, so favorites must survive that.
 - [ ] **HTTPS** with Caddy or Nginx in front of the page
 - [ ] **Backups** of the database
 
