@@ -23,6 +23,8 @@ management:
 lowtide:
   edition:
     size: 10
+    max-age: 14d                   # older articles never enter an edition
+    time-zone: America/Sao_Paulo   # decides when a new day starts
   ingestion:
     interval: 1h
     articles-per-feed: 5

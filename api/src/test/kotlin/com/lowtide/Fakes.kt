@@ -2,6 +2,7 @@ package com.lowtide
 
 import com.lowtide.domain.Article
 import com.lowtide.domain.ArticleRepository
+import com.lowtide.domain.EditionRepository
 import com.lowtide.domain.Feed
 import com.lowtide.domain.FeedRepository
 import com.lowtide.domain.NewArticle
@@ -10,12 +11,15 @@ import com.lowtide.domain.PageFetcher
 import com.lowtide.domain.PageUnavailableException
 import org.springframework.util.unit.DataSize
 import java.time.Duration
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import java.util.concurrent.ConcurrentHashMap
 
 /* Simple versions of the outside world, in memory. They make the tests fast and easy to read. */
 
 val testProperties = LowtideProperties(
-    edition = LowtideProperties.Edition(size = 10),
+    edition = LowtideProperties.Edition(size = 10, maxAge = Duration.ofDays(14), timeZone = ZoneId.of("America/Sao_Paulo")),
     ingestion = LowtideProperties.Ingestion(interval = Duration.ofHours(1), articlesPerFeed = 2),
     fetcher = LowtideProperties.Fetcher(Duration.ofSeconds(1), Duration.ofSeconds(1), DataSize.ofBytes(100)),
 )
@@ -47,8 +51,26 @@ class FakeArticleRepository : ArticleRepository {
     override fun exists(url: String) = saved.containsKey(url)
 
     override fun add(feedId: Long, article: NewArticle) = saved.putIfAbsent(article.url, article) == null
+}
 
-    override fun findEdition(size: Int): List<Article> = emptyList()
+class FakeEditionRepository(vararg articles: Article) : EditionRepository {
+    /** The tests add and change articles here. */
+    val articles = articles.associateBy { it.id }.toMutableMap()
+    private val places = mutableMapOf<Pair<LocalDate, Int>, Long>()
+
+    override fun findArticles(date: LocalDate) =
+        findUsedPositions(date).sorted().map { articles.getValue(places.getValue(date to it)) }
+
+    override fun findUsedPositions(date: LocalDate) = places.keys.filter { it.first == date }.map { it.second }.toSet()
+
+    override fun findCandidates(date: LocalDate, oldest: Instant): List<Article> {
+        val alreadyIn = findArticles(date)
+        return articles.values.filter { !it.read && it.publishedAt >= oldest && it !in alreadyIn }
+    }
+
+    override fun add(date: LocalDate, position: Int, articleId: Long) {
+        places.putIfAbsent(date to position, articleId)
+    }
 }
 
 /** Answers with the given pages. Any other address is unavailable. */
@@ -64,6 +86,11 @@ fun aFeed(
     url: String = "https://blog.example/feed",
     enabled: Boolean = true,
 ) = Feed(id, name, topic, url, enabled, lastCheckedAt = null, lastError = null)
+
+fun anArticle(id: Long, feedId: Long = 1, topic: String = "Tech", publishedAt: Instant) = Article(
+    id, feedId, source = "Blog $feedId", topic, title = "Article $id", url = "https://blog.example/$id",
+    excerpt = "", imageUrl = null, publishedAt, read = false,
+)
 
 /** An RSS feed with one article for each day given. */
 fun rss(title: String, vararg days: Int): String {

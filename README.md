@@ -7,7 +7,8 @@ Normal news sites show whatever gets clicks, and a lot of it is bad news. Lowtid
 ## Features
 
 - **Follow any site with an RSS feed.** Paste the address of the site, and Lowtide finds its feed.
-- **A fair edition.** Each source gets a turn, so a site that posts every day doesn't hide one that posts once a month.
+- **One edition for each day.** Once its 10 places are full, it doesn't change until tomorrow.
+- **A fair edition.** Topics take turns, and so do the sources inside each topic, so a busy one doesn't hide the others. Articles older than 14 days stay out.
 - **Updates by itself**, when it starts and then every hour.
 - **Pause or remove** sources in Settings, and see which ones failed.
 - **One broken site never stops the others.**
@@ -20,7 +21,7 @@ You need [Docker](https://docs.docker.com/get-docker/).
 docker compose up --build
 ```
 
-Open http://localhost:3000. The first build takes a few minutes. Then a welcome screen asks for your first source, and its articles appear as soon as you add it.
+Open http://localhost:3000. The first build takes a few minutes. Then a welcome screen asks for your first source, and its articles appear as soon as you add it. When today's edition is already full, a new source waits until tomorrow.
 
 | Command | What it does |
 |---|---|
@@ -47,6 +48,8 @@ The browser only talks to Next.js, and Next.js talks to the API. Every hour, the
 2. `FeedReader` downloads each feed with `HttpPageFetcher`, and `FeedParser` turns the XML into articles.
 3. For each new article, `PageParser` finds the cover in the article page.
 4. `JdbcArticleRepository` saves them. The `url` column is unique, so the same article is never saved twice.
+
+When the page opens, `EditionService` fills the free places of today's edition, and `pickArticles` decides which articles go in.
 
 ### The API code
 
@@ -86,7 +89,7 @@ Errors use the standard [problem detail](https://www.rfc-editor.org/rfc/rfc9457)
 
 ### Database
 
-Flyway runs the files in `api/src/main/resources/db/migration` in order, each one only once. To change a table, **add a new file** (`V4__...sql`). Never edit one that already ran.
+Flyway runs the files in `api/src/main/resources/db/migration` in order, each one only once. To change a table, **add a new file** (`V5__...sql`). Never edit one that already ran.
 
 ## Develop
 
