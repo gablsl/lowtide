@@ -6,6 +6,7 @@ Normal news sites show whatever gets clicks, and a lot of it is bad news. Lowtid
 
 ## Features
 
+- **A page for each topic.** Create topics such as Games or Technology, and see all the saved articles of each one.
 - **Follow any site with an RSS feed.** Paste the address of the site, and Lowtide finds its feed.
 - **One edition for each day.** Once its 10 places are full, it doesn't change until tomorrow.
 - **A fair edition.** Topics take turns, and so do the sources inside each topic, so a busy one doesn't hide the others. Articles older than 14 days stay out.
@@ -21,7 +22,7 @@ You need [Docker](https://docs.docker.com/get-docker/).
 docker compose up --build
 ```
 
-Open http://localhost:3000. The first build takes a few minutes. Then a welcome screen helps you create your first topic and add a source to it. Its articles appear as soon as you add it. When today's edition is already full, a new source waits until tomorrow.
+Open http://localhost:3000. The first build takes a few minutes. Then a welcome screen helps you create your first topic and add a source to it. Its articles appear as soon as you add it. When today's edition is already full, a new source waits until tomorrow on the home page, but its articles are already in the page of its topic.
 
 | Command | What it does |
 |---|---|

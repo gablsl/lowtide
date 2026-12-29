@@ -15,7 +15,7 @@ export async function addSource(_previous: AddSourceResult | null, form: FormDat
   const topicId = String(form.get("topicId"));
   const result = await runAction(async () => {
     const feed = await followFeed(url, Number(topicId));
-    return `Now following ${feed.name}`;
+    return `Now following ${feed.name}. Its articles are in ${feed.topic.name}.`;
   });
   // React clears the form after an action, so we send back what should stay there.
   // The topic always stays, because it's common to add many sources to the same one.

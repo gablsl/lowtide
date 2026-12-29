@@ -1,9 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { FIELD } from "@/lib/field";
 import type { ActionResult } from "@/lib/run-action";
-import type { Topic } from "@/lib/topic";
+import { type Topic, topicPath } from "@/lib/topic";
 import { changeTopicName, removeTopic } from "./actions";
 
 const QUIET_BUTTON = "rounded-lg px-3 py-2 text-mist transition-colors hover:bg-shallow hover:text-foam";
@@ -57,7 +58,9 @@ export function TopicRow({ topic }: { topic: Topic }) {
         </form>
       ) : (
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-          <span className="min-w-0 text-lg font-semibold break-words">{topic.name}</span>
+          <Link href={topicPath(topic.slug)} className="min-w-0 text-lg font-semibold break-words transition-colors hover:text-sand">
+            {topic.name}
+          </Link>
           <div className="ml-auto flex items-center gap-1 text-sm font-semibold">
             <button aria-label={`Rename ${topic.name}`} onClick={() => setRenaming(true)} className={QUIET_BUTTON}>
               Rename

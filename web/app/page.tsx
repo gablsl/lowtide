@@ -10,6 +10,7 @@ import { AddSourceForm } from "@/features/sources/add-source-form";
 import { getFeeds } from "@/features/sources/api";
 import { AddTopicForm } from "@/features/topics/add-topic-form";
 import { getTopics } from "@/features/topics/api";
+import { TopicNav } from "@/features/topics/topic-nav";
 import { SITE_NAME } from "@/lib/site";
 
 export const dynamic = "force-dynamic"; // always read the newest articles
@@ -26,6 +27,7 @@ export default async function HomePage() {
       <SiteHeader>
         <SettingsLink />
       </SiteHeader>
+      {topics && !hasNoSources && <TopicNav topics={topics} current={null} />}
 
       <main className="mx-auto max-w-6xl px-5 pt-2 md:px-8 md:pt-6">
         {hasNoSources ? (
@@ -51,7 +53,7 @@ export default async function HomePage() {
         {articles?.length === 0 && !hasNoSources && (
           <Message title="No articles yet">
             Today&apos;s page only shows articles from the last 14 days. If you just started the project, they are on the
-            way: reload in a few seconds. If not, check your sources in{" "}
+            way: reload in a few seconds. If not, look at your topics above, or check your sources in{" "}
             <Link href="/settings" className="text-sand underline underline-offset-4">
               Settings
             </Link>
