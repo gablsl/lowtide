@@ -1,12 +1,11 @@
 "use client";
 
 import { useActionState } from "react";
+import { FIELD } from "@/lib/field";
+import type { Topic } from "@/lib/topic";
 import { addSource } from "./actions";
 
-const FIELD =
-  "mt-2 w-full rounded-lg border border-ripple bg-shallow px-4 py-3 font-normal placeholder:text-mist/70 focus:border-sand focus:outline-none";
-
-export function AddSourceForm({ topics }: { topics: string[] }) {
+export function AddSourceForm({ topics }: { topics: Topic[] }) {
   const [result, action, pending] = useActionState(addSource, null);
 
   return (
@@ -14,17 +13,22 @@ export function AddSourceForm({ topics }: { topics: string[] }) {
       <div className="grid gap-5 sm:grid-cols-[2fr_1fr]">
         <label className="font-medium">
           Site or feed address
-          <input name="url" defaultValue={result?.url} required inputMode="url" autoComplete="off" placeholder="github.blog" className={FIELD} />
+          <input name="url" defaultValue={result?.url} required inputMode="url" autoComplete="off" placeholder="github.blog" className={`mt-2 ${FIELD}`} />
         </label>
         <label className="font-medium">
           Topic
-          <input name="topic" defaultValue={result?.topic} required autoComplete="off" list="topics" placeholder="Engineering" className={FIELD} />
+          {/* The key makes React use the new default value after the form is cleared. */}
+          <select key={result?.topicId} name="topicId" defaultValue={result?.topicId ?? ""} required className={`mt-2 ${FIELD}`}>
+            <option value="" disabled>
+              Choose a topic
+            </option>
+            {topics.map((topic) => (
+              <option key={topic.id} value={topic.id}>
+                {topic.name}
+              </option>
+            ))}
+          </select>
         </label>
-        <datalist id="topics">
-          {topics.map((topic) => (
-            <option key={topic} value={topic} />
-          ))}
-        </datalist>
       </div>
       <div className="mt-5 flex flex-wrap items-center gap-4">
         <button

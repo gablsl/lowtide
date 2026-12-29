@@ -3,6 +3,7 @@ package com.lowtide.infrastructure
 import com.lowtide.domain.Feed
 import com.lowtide.domain.FeedRepository
 import com.lowtide.domain.NewFeed
+import com.lowtide.domain.Topic
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Repository
 import java.sql.ResultSet
@@ -13,32 +14,62 @@ import kotlin.jvm.optionals.getOrNull
 class JdbcFeedRepository(private val jdbc: JdbcClient) : FeedRepository {
 
     override fun findAll(): List<Feed> =
-        jdbc.sql("select * from feeds order by topic, name")
+        jdbc.sql(
+            """
+            select feeds.*, topics.name as topic_name, topics.slug as topic_slug
+            from feeds
+            join topics on topics.id = feeds.topic_id
+            order by topics.name, feeds.name
+            """,
+        )
             .query { row: ResultSet, _: Int -> row.toFeed() }
             .list()
 
-    override fun add(feed: NewFeed): Feed? =
+    override fun findById(id: Long): Feed? =
         jdbc.sql(
             """
-            insert into feeds (name, topic, url) values (:name, :topic, :url)
-            on conflict (url) do nothing
-            returning *
+            select feeds.*, topics.name as topic_name, topics.slug as topic_slug
+            from feeds
+            join topics on topics.id = feeds.topic_id
+            where feeds.id = :id
             """,
         )
-            .param("name", feed.name)
-            .param("topic", feed.topic)
-            .param("url", feed.url)
-            .query { row: ResultSet, _: Int -> row.toFeed() }
-            .optional()
-            .getOrNull()
-
-    override fun setEnabled(id: Long, enabled: Boolean): Feed? =
-        jdbc.sql("update feeds set enabled = :enabled where id = :id returning *")
-            .param("enabled", enabled)
             .param("id", id)
             .query { row: ResultSet, _: Int -> row.toFeed() }
             .optional()
             .getOrNull()
+
+    override fun add(feed: NewFeed): Feed? =
+        jdbc.sql(
+            """
+            insert into feeds (name, topic_id, url) values (:name, :topicId, :url)
+            on conflict (url) do nothing
+            returning id
+            """,
+        )
+            .param("name", feed.name)
+            .param("topicId", feed.topicId)
+            .param("url", feed.url)
+            .query { row: ResultSet, _: Int -> row.getLong("id") }
+            .optional()
+            .getOrNull()
+            ?.let(::findById) // reads it again to get its topic
+
+    override fun setEnabled(id: Long, enabled: Boolean): Feed? {
+        jdbc.sql("update feeds set enabled = :enabled where id = :id")
+            .param("enabled", enabled)
+            .param("id", id)
+            .update()
+        return findById(id)
+    }
+
+    override fun setTopic(id: Long, topicId: Long): Feed? {
+        jdbc.sql("update feeds set topic_id = :topicId where id = :id")
+            .param("topicId", topicId)
+            .param("id", id)
+            .update()
+        return findById(id)
+    }
 
     override fun recordCheck(id: Long, error: String?) {
         jdbc.sql("update feeds set last_checked_at = now(), last_error = :error where id = :id")
@@ -54,7 +85,7 @@ class JdbcFeedRepository(private val jdbc: JdbcClient) : FeedRepository {
     private fun ResultSet.toFeed() = Feed(
         id = getLong("id"),
         name = getString("name"),
-        topic = getString("topic"),
+        topic = Topic(getLong("topic_id"), getString("topic_name"), getString("topic_slug")),
         url = getString("url"),
         enabled = getBoolean("enabled"),
         lastCheckedAt = getObject("last_checked_at", OffsetDateTime::class.java)?.toInstant(),

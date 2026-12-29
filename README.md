@@ -6,8 +6,10 @@ Normal news sites show whatever gets clicks, and a lot of it is bad news. Lowtid
 
 ## Features
 
+- **A page for each topic.** Create topics such as Games or Technology, and see all the saved articles of each one.
 - **Follow any site with an RSS feed.** Paste the address of the site, and Lowtide finds its feed.
-- **A fair edition.** Each source gets a turn, so a site that posts every day doesn't hide one that posts once a month.
+- **One edition for each day.** Once its 10 places are full, it doesn't change until tomorrow.
+- **A fair edition.** Topics take turns, and so do the sources inside each topic, so a busy one doesn't hide the others. Articles older than 14 days stay out.
 - **Updates by itself**, when it starts and then every hour.
 - **Pause or remove** sources in Settings, and see which ones failed.
 - **One broken site never stops the others.**
@@ -20,7 +22,7 @@ You need [Docker](https://docs.docker.com/get-docker/).
 docker compose up --build
 ```
 
-Open http://localhost:3000. The first build takes a few minutes. Then a welcome screen asks for your first source, and its articles appear as soon as you add it.
+Open http://localhost:3000. The first build takes a few minutes. Then a welcome screen helps you create your first topic and add a source to it. Its articles appear as soon as you add it. When today's edition is already full, a new source waits until tomorrow on the home page, but its articles are already in the page of its topic.
 
 | Command | What it does |
 |---|---|
@@ -48,14 +50,16 @@ The browser only talks to Next.js, and Next.js talks to the API. Every hour, the
 3. For each new article, `PageParser` finds the cover in the article page.
 4. `JdbcArticleRepository` saves them. The `url` column is unique, so the same article is never saved twice.
 
+When the page opens, `EditionService` fills the free places of today's edition, and `pickArticles` decides which articles go in.
+
 ### The API code
 
 It has four layers, and each one only knows the layers it needs:
 
 | Package | What it has | It can use |
 |---|---|---|
-| `domain` | Feeds, articles, the expected errors, and interfaces for the outside world | Nothing else |
-| `application` | The use cases: follow a source, refresh, today's edition | `domain` |
+| `domain` | Feeds, topics, articles, the expected errors, and interfaces for the outside world | Nothing else |
+| `application` | The use cases: follow a source, organize topics, refresh, today's edition | `domain` |
 | `infrastructure` | PostgreSQL, HTTP and the hourly schedule | `application`, `domain` |
 | `web` | The REST endpoints | `application`, `domain` |
 
@@ -65,7 +69,7 @@ The services depend on interfaces such as `FeedRepository`, and not on PostgreSQ
 
 ```
 web/app/         the pages: they only put the pieces together
-web/features/    one folder for each subject (edition, sources), with its components, types, API calls and tests
+web/features/    one folder for each subject (edition, topics, sources), with its components, types, API calls and tests
 web/components/  pieces that more than one feature uses
 web/lib/         code without a subject: the API client, dates, the site name
 ```
@@ -76,17 +80,22 @@ web/lib/         code without a subject: the API client, dates, the site name
 |---|---|---|
 | `GET /api/v1/edition` | Today's articles | 200 |
 | `GET /api/v1/feeds` | Lists the sources | 200 |
-| `POST /api/v1/feeds` | Follows a source: `{"url": "github.blog", "topic": "Engineering"}` | 201, 400, 409, 422 |
-| `PATCH /api/v1/feeds/{id}` | Pauses or resumes: `{"enabled": false}` | 200, 404 |
+| `POST /api/v1/feeds` | Follows a source, in a topic that exists: `{"url": "github.blog", "topicId": 1}` | 201, 400, 404, 409, 422 |
+| `PATCH /api/v1/feeds/{id}` | Pauses, resumes or changes the topic: `{"enabled": false}`, `{"topicId": 2}` | 200, 400, 404 |
 | `DELETE /api/v1/feeds/{id}` | Removes the source and its articles | 204, 404 |
 | `POST /api/v1/feeds/refresh` | Checks every active source now | 200 |
+| `GET /api/v1/topics` | Lists the topics | 200 |
+| `GET /api/v1/topics/{slug}/articles?page=1` | The articles of a topic, 30 at a time | 200, 404 |
+| `POST /api/v1/topics` | Creates a topic: `{"name": "Games"}` | 201, 400, 409 |
+| `PATCH /api/v1/topics/{id}` | Renames it, and its `slug` changes too | 200, 400, 404, 409 |
+| `DELETE /api/v1/topics/{id}` | Deletes it, if it has no sources | 204, 404, 409 |
 | `GET /actuator/health` | Says if the API and the database work | 200, 503 |
 
 Errors use the standard [problem detail](https://www.rfc-editor.org/rfc/rfc9457) format, with the explanation in `detail`.
 
 ### Database
 
-Flyway runs the files in `api/src/main/resources/db/migration` in order, each one only once. To change a table, **add a new file** (`V4__...sql`). Never edit one that already ran.
+Flyway runs the files in `api/src/main/resources/db/migration` in order, each one only once. To change a table, **add a new file** (`V6__...sql`). Never edit one that already ran.
 
 ## Develop
 

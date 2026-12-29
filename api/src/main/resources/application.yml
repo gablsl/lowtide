@@ -23,9 +23,11 @@ management:
 lowtide:
   edition:
     size: 10
+    max-age: 14d                   # older articles never enter an edition
+    time-zone: America/Sao_Paulo   # decides when a new day starts
   ingestion:
     interval: 1h
-    articles-per-feed: 5
+    articles-per-feed: 20
   fetcher:
     connect-timeout: 5s
     request-timeout: 10s

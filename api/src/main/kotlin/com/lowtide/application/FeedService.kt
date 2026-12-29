@@ -6,28 +6,44 @@ import com.lowtide.domain.FeedAlreadyExistsException
 import com.lowtide.domain.FeedNotFoundException
 import com.lowtide.domain.FeedRepository
 import com.lowtide.domain.NewFeed
+import com.lowtide.domain.TopicNotFoundException
+import com.lowtide.domain.TopicRepository
 import org.springframework.stereotype.Service
 
 /** What the reader can do with their sources. */
 @Service
 class FeedService(
     private val feeds: FeedRepository,
+    private val topics: TopicRepository,
     private val reader: FeedReader,
     private val ingestion: IngestionService,
 ) {
     fun list(): List<Feed> = feeds.findAll()
 
     /** Accepts the address of a feed or of a normal page, and brings in its first articles. */
-    fun follow(address: String, topic: String): Feed {
+    fun follow(address: String, topicId: Long): Feed {
+        requireTopic(topicId) // before the download, because the download is slow
         val found = reader.discover(address)
-        val feed = feeds.add(NewFeed(name = found.title, topic = topic.trim(), url = found.url))
+        val feed = feeds.add(NewFeed(name = found.title, topicId = topicId, url = found.url))
             ?: throw FeedAlreadyExistsException()
         ingestion.save(feed, found.articles)
         return feed
     }
 
-    fun setEnabled(id: Long, enabled: Boolean): Feed =
-        feeds.setEnabled(id, enabled) ?: throw FeedNotFoundException(id)
+    /** Changes only what is not null. */
+    fun update(id: Long, enabled: Boolean? = null, topicId: Long? = null): Feed {
+        var feed = feeds.findById(id) ?: throw FeedNotFoundException(id)
+        if (topicId != null) {
+            requireTopic(topicId)
+            feed = feeds.setTopic(id, topicId) ?: throw FeedNotFoundException(id)
+        }
+        if (enabled != null) feed = feeds.setEnabled(id, enabled) ?: throw FeedNotFoundException(id)
+        return feed
+    }
+
+    private fun requireTopic(id: Long) {
+        if (topics.findById(id) == null) throw TopicNotFoundException(id)
+    }
 
     fun unfollow(id: Long) {
         if (!feeds.delete(id)) throw FeedNotFoundException(id)

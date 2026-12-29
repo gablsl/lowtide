@@ -6,15 +6,18 @@ import { CheckNowButton } from "@/features/sources/check-now-button";
 import { SiteHeader } from "@/components/site-header";
 import { SourceRow } from "@/features/sources/source-row";
 import { getFeeds } from "@/features/sources/api";
+import { AddTopicForm } from "@/features/topics/add-topic-form";
+import { getTopics } from "@/features/topics/api";
+import { TopicRow } from "@/features/topics/topic-row";
 import { timeAgo } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Settings" };
 export const dynamic = "force-dynamic";
 
 export default async function SettingsPage() {
-  const feeds = await getFeeds().catch((error) => {
-    console.error("Could not load the sources", error);
-    return null;
+  const [feeds, topics] = await Promise.all([getFeeds(), getTopics()]).catch((error) => {
+    console.error("Could not load the settings", error);
+    return [null, null];
   });
 
   return (
@@ -32,13 +35,29 @@ export default async function SettingsPage() {
       <main className="mx-auto max-w-3xl px-5 pb-20 pt-10 md:px-7">
         <h1 className="font-serif text-5xl font-medium tracking-tight">Settings</h1>
 
-        {feeds === null ? (
+        {feeds === null || topics === null ? (
           <p className="mt-4 text-mist">The API isn&apos;t answering. Wait a moment and reload the page.</p>
         ) : (
           <div className="mt-12 space-y-16">
             <section>
+              <h2 className="mb-5 font-serif text-2xl">Topics</h2>
+              <AddTopicForm />
+              {topics.length > 0 && (
+                <ul className="mt-6 divide-y divide-ripple">
+                  {topics.map((topic) => (
+                    <TopicRow key={topic.id} topic={topic} />
+                  ))}
+                </ul>
+              )}
+            </section>
+
+            <section>
               <h2 className="mb-5 font-serif text-2xl">Add a source</h2>
-              <AddSourceForm topics={[...new Set(feeds.map((feed) => feed.topic))]} />
+              {topics.length === 0 ? (
+                <p className="text-mist">Create a topic first. Each source belongs to one.</p>
+              ) : (
+                <AddSourceForm topics={topics} />
+              )}
             </section>
 
             <section>
@@ -51,6 +70,7 @@ export default async function SettingsPage() {
                     <SourceRow
                       key={feed.id}
                       feed={feed}
+                      topics={topics}
                       checked={feed.lastCheckedAt ? `Checked ${timeAgo(feed.lastCheckedAt).toLowerCase()}` : "Not checked yet"}
                     />
                   ))}
