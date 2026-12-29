@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { timeAgo } from "./format";
+import { fullDate, timeAgo } from "./format";
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -17,4 +17,8 @@ test.each([
   ["2026-11-20T12:00:00Z", "Nov 20, 2026"],
 ])("%s is %s", (date, expected) => {
   expect(timeAgo(date)).toBe(expected);
+});
+
+test("the full date uses the reader's time zone, not UTC", () => {
+  expect(fullDate("2026-12-29T01:00:00Z")).toBe("December 28, 2026");
 });

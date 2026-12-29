@@ -14,3 +14,7 @@ export function timeAgo(date: string): string {
     timeZone: TIME_ZONE,
   }).format(new Date(date));
 }
+
+export function fullDate(date: string): string {
+  return new Intl.DateTimeFormat("en", { dateStyle: "long", timeZone: TIME_ZONE }).format(new Date(date));
+}

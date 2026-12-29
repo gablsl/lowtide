@@ -1,4 +1,4 @@
-import { timeAgo } from "@/lib/format";
+import { fullDate, timeAgo } from "@/lib/format";
 import type { Article } from "./types";
 
 /** The line under the title draws itself from left to right when you point at the article. */
@@ -17,7 +17,9 @@ export function ArticleMeta({ article }: { article: Article }) {
     <p className="mt-2.5 flex flex-wrap gap-x-4 gap-y-0.5 text-sm text-mist">
       <span className="font-semibold text-foam">{article.source}</span>
       <span className="text-sand">{article.topic}</span>
-      <span>{timeAgo(article.publishedAt)}</span>
+      <time dateTime={article.publishedAt} title={fullDate(article.publishedAt)}>
+        {timeAgo(article.publishedAt)}
+      </time>
     </p>
   );
 }
