@@ -10,6 +10,7 @@ Normal news sites show whatever gets clicks, and a lot of it is bad news. Lowtid
 - **Follow any site with an RSS feed.** Paste the address of the site, and Lowtide finds its feed.
 - **One edition for each day.** Once its 10 places are full, it doesn't change until tomorrow.
 - **A fair edition.** Topics take turns, and so do the sources inside each topic, so a busy one doesn't hide the others. Articles older than 14 days stay out.
+- **No repeated titles.** Some sites give every update the same title, so only the newest one of each source appears.
 - **Read articles don't come back.** One you opened is dimmed, and the home page never shows it on another day. The page of its topic keeps it.
 - **Updates by itself**, when it starts and then every hour.
 - **Pause or remove** sources in Settings, and see which ones failed.

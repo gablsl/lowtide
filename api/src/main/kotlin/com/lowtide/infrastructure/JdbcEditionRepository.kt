@@ -46,9 +46,18 @@ class JdbcEditionRepository(private val jdbc: JdbcClient) : EditionRepository {
               and articles.read_at is null
               and articles.published_at >= :oldest
               and not exists (
-                  select 1 from edition_articles
-                  where edition_articles.article_id = articles.id
-                    and edition_articles.edition_date = :date
+                  select 1 from articles newer
+                  where newer.feed_id = articles.feed_id
+                    and lower(newer.title) = lower(articles.title)
+                    and (newer.published_at, newer.id) > (articles.published_at, articles.id)
+              )
+              and not exists (
+                  select 1
+                  from edition_articles
+                  join articles chosen on chosen.id = edition_articles.article_id
+                  where edition_articles.edition_date = :date
+                    and chosen.feed_id = articles.feed_id
+                    and lower(chosen.title) = lower(articles.title)
               )
             """,
         )
