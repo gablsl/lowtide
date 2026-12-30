@@ -12,6 +12,12 @@ test("has a link to each section", () => {
   expect(screen.getByRole("link", { name: "Account" }).getAttribute("href")).toBe("/settings/account");
 });
 
+test("has a link to the home page", () => {
+  render(<SettingsShell current="Topics">Content</SettingsShell>);
+
+  expect(screen.getByRole("link", { name: "Home" }).getAttribute("href")).toBe("/");
+});
+
 test("marks only the current section, and uses its name as the title", () => {
   render(<SettingsShell current="Topics">Content</SettingsShell>);
 

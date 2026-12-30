@@ -1,5 +1,6 @@
 "use client";
 
+import { Trash2 } from "lucide-react";
 import { useState, useTransition } from "react";
 import type { ActionResult } from "@/lib/run-action";
 import type { Topic } from "@/lib/topic";
@@ -65,9 +66,10 @@ export function SourceRow({ feed, topics, checked }: { feed: Feed; topics: Topic
           <button
             onClick={() => setConfirming(true)}
             aria-label={`Remove ${feed.name}`}
-            className="rounded-lg px-3 py-2 text-sm font-semibold text-mist"
+            title="Remove"
+            className="rounded-lg p-2.5 text-mist transition-colors hover:bg-shallow hover:text-foam"
           >
-            Remove
+            <Trash2 aria-hidden className="size-5" />
           </button>
           <button
             role="switch"

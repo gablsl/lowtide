@@ -1,4 +1,4 @@
-import { ArrowLeft, CircleUser, Rss, Tag } from "lucide-react";
+import { CircleUser, House, Rss, Tag } from "lucide-react";
 import Link from "next/link";
 import { SiteHeader } from "./site-header";
 
@@ -16,10 +16,11 @@ export function SettingsShell({ current, children }: Props) {
       <SiteHeader>
         <Link
           href="/"
-          className="flex items-center gap-2 rounded-lg px-4 py-2.5 font-medium text-mist transition-colors hover:bg-shallow hover:text-foam"
+          aria-label="Home"
+          title="Home"
+          className="rounded-lg p-2.5 text-mist transition-colors hover:bg-shallow hover:text-foam"
         >
-          <ArrowLeft aria-hidden className="size-4" />
-          Home
+          <House aria-hidden className="size-6" />
         </Link>
       </SiteHeader>
 

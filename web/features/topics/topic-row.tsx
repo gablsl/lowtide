@@ -1,5 +1,6 @@
 "use client";
 
+import { Pencil, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { FIELD } from "@/lib/field";
@@ -8,6 +9,7 @@ import { type Topic, topicPath } from "@/lib/topic";
 import { changeTopicName, removeTopic } from "./actions";
 
 const QUIET_BUTTON = "rounded-lg px-3 py-2 text-mist transition-colors hover:bg-shallow hover:text-foam";
+const ICON_BUTTON = "rounded-lg p-2.5 text-mist transition-colors hover:bg-shallow hover:text-foam";
 
 export function TopicRow({ topic }: { topic: Topic }) {
   const [pending, startTransition] = useTransition();
@@ -61,17 +63,23 @@ export function TopicRow({ topic }: { topic: Topic }) {
           <Link href={topicPath(topic.slug)} className="min-w-0 text-lg font-semibold break-words transition-colors hover:text-sand">
             {topic.name}
           </Link>
-          <div className="ml-auto flex items-center gap-1 text-sm font-semibold">
-            <button aria-label={`Rename ${topic.name}`} onClick={() => setRenaming(true)} className={QUIET_BUTTON}>
-              Rename
+          <div className="ml-auto flex items-center gap-1">
+            <button
+              aria-label={`Rename ${topic.name}`}
+              title="Rename"
+              onClick={() => setRenaming(true)}
+              className={ICON_BUTTON}
+            >
+              <Pencil aria-hidden className="size-5" />
             </button>
             <button
               disabled={pending}
               aria-label={`Delete ${topic.name}`}
+              title="Delete"
               onClick={() => run(() => removeTopic(topic.id))}
-              className={QUIET_BUTTON}
+              className={ICON_BUTTON}
             >
-              Delete
+              <Trash2 aria-hidden className="size-5" />
             </button>
           </div>
         </div>
