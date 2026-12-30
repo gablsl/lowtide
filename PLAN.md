@@ -23,7 +23,7 @@ When deciding about a feature, ask: **does this make the page calmer, or more us
 | At most 10 articles, with an end | Endless pages are made to keep people scrolling. |
 | Articles open on the original site | The authors keep their readers, and we only store a title, a short excerpt and an image link. |
 | Topics take turns in the edition, and then the sources inside each topic | Ordering only by date would hide sites that post rarely, and a topic with many sources would hide the others. |
-| The edition is saved for the day, with articles from the last 14 days | "You're all caught up" is only true if the page doesn't refill. |
+| The edition is saved for the day, with articles from the last 14 days | The page only has a real end if it doesn't refill. |
 | Topics are created on their own, and each source belongs to one | They are different things. A typing mistake while adding a source would create a new topic. |
 | Each topic has a page with all its articles | The daily edition stays short, and nothing important is hidden. |
 | When a source repeats a title, only the newest article appears | Steam calls almost every article "Team Fortress 2 Update Released", and a page of equal cards is no use. The others stay in the database. |

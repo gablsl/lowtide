@@ -7,7 +7,6 @@ import HomePage from "./page";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("@/lib/require-login", () => ({ requireLogin: vi.fn() }));
-vi.mock("@/features/account/actions", () => ({ logOut: vi.fn() }));
 vi.mock("@/features/edition/api", () => ({ getEdition: vi.fn() }));
 vi.mock("@/features/sources/api", () => ({ getFeeds: vi.fn() }));
 vi.mock("@/features/topics/api", () => ({ getTopics: vi.fn() }));
@@ -41,6 +40,7 @@ test("asks for a site and its topic when there is nothing yet", async () => {
   expect(screen.getByLabelText("Site or feed address")).toBeTruthy();
   expect(screen.getByLabelText("Topic")).toBeTruthy();
   expect(screen.queryByRole("link", { name: "Settings" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Log out" })).toBeNull();
   expect(screen.queryByText("No articles yet")).toBeNull();
 });
 

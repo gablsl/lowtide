@@ -2,7 +2,7 @@
 
 A personal news page that only shows articles from sites I chose.
 
-Normal news sites show whatever gets clicks, and a lot of it is bad news. Lowtide works the other way: nothing gets in unless I follow the source. Each day has at most 10 articles, and then the page ends on a beach that says "You're all caught up". There are no ads, no endless scrolling and no notifications.
+Normal news sites show whatever gets clicks, and a lot of it is bad news. Lowtide works the other way: nothing gets in unless I follow the source. Each day has at most 10 articles, and then the page ends on a quiet beach. There are no ads, no endless scrolling and no notifications.
 
 ## Features
 
