@@ -41,6 +41,7 @@ test("asks for a topic first when there is nothing yet", async () => {
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Welcome to Lowtide");
   expect(screen.getByRole("button", { name: "Create topic" })).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Add source" })).toBeNull();
+  expect(screen.queryByRole("link", { name: "Settings" })).toBeNull();
   expect(screen.queryByText("No articles yet")).toBeNull();
 });
 

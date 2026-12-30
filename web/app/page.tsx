@@ -47,9 +47,8 @@ export default async function HomePage() {
 
   return (
     <>
-      <SiteHeader>
-        <SettingsLink />
-      </SiteHeader>
+      {/* No Settings on the welcome page: the first steps are the only thing to do there. */}
+      <SiteHeader>{!hasNoSources && <SettingsLink />}</SiteHeader>
       {!hasNoSources && <TopicNav topics={topics} current={null} />}
 
       <main className="mx-auto max-w-6xl px-5 pt-2 md:px-8 md:pt-6">

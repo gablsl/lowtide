@@ -1,6 +1,7 @@
 import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ApiDown } from "@/components/api-down";
 import { AddSourceForm } from "@/features/sources/add-source-form";
 import { CheckNowButton } from "@/features/sources/check-now-button";
@@ -24,6 +25,8 @@ export default async function SettingsPage() {
   if (loaded === null) return <ApiDown title="Your settings can't load" />;
 
   const [feeds, topics] = loaded;
+  // The welcome page takes care of the first topic and source. This is also where the last removed source leads.
+  if (feeds.length === 0) redirect("/");
 
   return (
     <>
@@ -44,40 +47,30 @@ export default async function SettingsPage() {
           <section>
             <h2 className="mb-5 font-serif text-2xl">Topics</h2>
             <AddTopicForm />
-            {topics.length > 0 && (
-              <ul className="mt-6 divide-y divide-ripple">
-                {topics.map((topic) => (
-                  <TopicRow key={topic.id} topic={topic} />
-                ))}
-              </ul>
-            )}
+            <ul className="mt-6 divide-y divide-ripple">
+              {topics.map((topic) => (
+                <TopicRow key={topic.id} topic={topic} />
+              ))}
+            </ul>
           </section>
 
           <section>
             <h2 className="mb-5 font-serif text-2xl">Add a source</h2>
-            {topics.length === 0 ? (
-              <p className="text-mist">Create a topic first. Each source belongs to one.</p>
-            ) : (
-              <AddSourceForm topics={topics} />
-            )}
+            <AddSourceForm topics={topics} />
           </section>
 
           <section>
             <h2 className="mb-5 font-serif text-2xl">Your sources</h2>
-            {feeds.length === 0 ? (
-              <p className="text-mist">You don&apos;t follow any source yet.</p>
-            ) : (
-              <ul className="-mt-2 divide-y divide-ripple">
-                {feeds.map((feed) => (
-                  <SourceRow
-                    key={feed.id}
-                    feed={feed}
-                    topics={topics}
-                    checked={feed.lastCheckedAt ? `Checked ${timeAgo(feed.lastCheckedAt).toLowerCase()}` : "Not checked yet"}
-                  />
-                ))}
-              </ul>
-            )}
+            <ul className="-mt-2 divide-y divide-ripple">
+              {feeds.map((feed) => (
+                <SourceRow
+                  key={feed.id}
+                  feed={feed}
+                  topics={topics}
+                  checked={feed.lastCheckedAt ? `Checked ${timeAgo(feed.lastCheckedAt).toLowerCase()}` : "Not checked yet"}
+                />
+              ))}
+            </ul>
           </section>
 
           <section>
