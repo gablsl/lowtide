@@ -7,6 +7,8 @@ import HomePage from "./page";
 
 // Only a real Next.js page has a router.
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+vi.mock("@/lib/require-login", () => ({ requireLogin: vi.fn() }));
+vi.mock("@/features/account/actions", () => ({ logOut: vi.fn() }));
 vi.mock("@/features/edition/api", () => ({ getEdition: vi.fn() }));
 vi.mock("@/features/sources/api", () => ({ getFeeds: vi.fn() }));
 vi.mock("@/features/topics/api", () => ({ getTopics: vi.fn() }));

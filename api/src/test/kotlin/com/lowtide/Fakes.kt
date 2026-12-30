@@ -1,14 +1,18 @@
 package com.lowtide
 
+import com.lowtide.domain.Account
+import com.lowtide.domain.AccountRepository
 import com.lowtide.domain.Article
 import com.lowtide.domain.ArticleRepository
 import com.lowtide.domain.EditionRepository
 import com.lowtide.domain.Feed
 import com.lowtide.domain.FeedRepository
+import com.lowtide.domain.LoginRepository
 import com.lowtide.domain.NewArticle
 import com.lowtide.domain.NewFeed
 import com.lowtide.domain.PageFetcher
 import com.lowtide.domain.PageUnavailableException
+import com.lowtide.domain.PasswordHasher
 import com.lowtide.domain.Topic
 import com.lowtide.domain.TopicRepository
 import org.springframework.util.unit.DataSize
@@ -24,6 +28,7 @@ val testProperties = LowtideProperties(
     edition = LowtideProperties.Edition(size = 10, maxAge = Duration.ofDays(14), timeZone = ZoneId.of("America/Sao_Paulo")),
     ingestion = LowtideProperties.Ingestion(interval = Duration.ofHours(1), articlesPerFeed = 2),
     fetcher = LowtideProperties.Fetcher(Duration.ofSeconds(1), Duration.ofSeconds(1), DataSize.ofBytes(100)),
+    account = LowtideProperties.Account(setupCode = ""),
 )
 
 class FakeFeedRepository(
@@ -119,6 +124,42 @@ class FakeEditionRepository(vararg articles: Article) : EditionRepository {
 
     override fun add(date: LocalDate, position: Int, articleId: Long) {
         places.putIfAbsent(date to position, articleId)
+    }
+}
+
+class FakeAccountRepository : AccountRepository {
+    private var saved: Account? = null
+
+    override fun find() = saved
+
+    override fun create(email: String, passwordHash: String): Boolean {
+        if (saved != null) return false
+        saved = Account(email, passwordHash)
+        return true
+    }
+
+    override fun changePassword(passwordHash: String) {
+        saved = saved?.copy(passwordHash = passwordHash)
+    }
+}
+
+class FakeLoginRepository : LoginRepository {
+    var ended = false
+
+    override fun endAll() {
+        ended = true
+    }
+}
+
+/** Fast, and counts the checks. The real one is slow on purpose. */
+class FakePasswordHasher : PasswordHasher {
+    var checks = 0
+
+    override fun hash(password: String) = "hash of $password"
+
+    override fun matches(password: String, hash: String): Boolean {
+        checks++
+        return hash == hash(password)
     }
 }
 

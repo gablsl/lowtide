@@ -13,7 +13,7 @@ Rules for AI agents that work in this repository. For what the project is and ho
 | Task | Command |
 |---|---|
 | Run everything | `docker compose up --build` |
-| Build and test the API | `cd api && ./gradlew build` |
+| Build and test the API (Docker must be running) | `cd api && ./gradlew build` |
 | Check the page | `cd web && npm run lint && npm run typecheck && npm test && npm run build` |
 
 Before you say that something is done, run the commands for the part you changed. If you couldn't run them, say so.
@@ -45,9 +45,10 @@ Before you say that something is done, run the commands for the part you changed
 - SQL values always go in with `.param()`. Never build SQL by joining strings.
 - An error in one feed must never stop the others.
 - When a feed is read wrongly, first add a test to `FeedParserTest` with a small piece of the real XML, then fix it.
-- To change a table, add a new migration (`V6__...sql`). **Never edit a migration that already ran.**
+- To change a table, add a new migration (`V7__...sql`). **Never edit a migration that already ran.**
 - REST: nouns in the plural, the right status code, and errors as `ProblemDetail`. A new expected error goes in `domain/Exceptions.kt` and gets its status in `ApiExceptionHandler`.
-- Every rule needs a unit test. In the API, use the classes in `Fakes.kt` instead of a mock library.
+- Every rule needs a unit test. In the API, use the classes in `Fakes.kt` instead of a mock library. SQL and access rules are tested in `ApiWithDatabaseTest`, with a real PostgreSQL.
+- Everything is private. Every new page starts with `await requireLogin()`. Only open an address in `SecurityConfig` or `proxy.ts` when the owner asks.
 
 ## Design rules
 

@@ -37,7 +37,10 @@ When deciding about a feature, ask: **does this make the page calmer, or more us
 | Plain SQL with `JdbcClient`, not JPA | There are two tables. The SQL is short, and it's good to see it. |
 | No Redis and no Kafka | One user and a few feeds don't need them. |
 | Private, so no sitemap and no SEO | Only I read it, behind a login. Search engines are asked not to list it. |
-| Only runs on my computer for now | It needs a login before it goes to the VPS. See [SECURITY.md](SECURITY.md). |
+| One account, and signing up works once | Only I read it. With more people, every source and topic would need an owner. |
+| The login is saved in PostgreSQL, not in a JWT | A saved login can be ended at once, by logging out or with a new password. A JWT works until it expires. |
+| A forgotten password is changed with a command on the server | No email service to pay for and protect. Who can use the server is the owner. |
+| Only runs on my computer for now | It needs HTTPS and backups before it goes to the VPS. See [SECURITY.md](SECURITY.md). |
 
 ## Next
 
@@ -57,9 +60,9 @@ Use version 0.1 for a week first. Then choose **one** item, starting with what b
 - [x] Health checks, and automatic tests on GitHub
 - [x] Not listed by search engines, and pages for errors
 - [x] Can be installed on a phone (it needs HTTPS)
-- [ ] **Repository tests with Testcontainers:** the SQL is the part without automatic tests.
-- [ ] **Login** with Spring Security
-- [ ] **Favorites**, after the login: articles that are never deleted. Today, removing a source deletes its articles, so favorites must survive that.
+- [x] Login with Spring Security, for one account
+- [ ] **More SQL tests:** `ApiWithDatabaseTest` uses a real PostgreSQL, but only covers the login and the repeated titles.
+- [ ] **Favorites:** articles that are never deleted. Today, removing a source deletes its articles, so favorites must survive that.
 - [ ] **HTTPS** with Caddy or Nginx in front of the page
 - [ ] **Backups** of the database
 

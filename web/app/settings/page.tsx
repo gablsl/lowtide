@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ApiDown } from "@/components/api-down";
+import { LogOutButton } from "@/features/account/log-out-button";
 import { AddSourceForm } from "@/features/sources/add-source-form";
 import { CheckNowButton } from "@/features/sources/check-now-button";
 import { SiteHeader } from "@/components/site-header";
@@ -12,11 +13,13 @@ import { AddTopicForm } from "@/features/topics/add-topic-form";
 import { getTopics } from "@/features/topics/api";
 import { TopicRow } from "@/features/topics/topic-row";
 import { timeAgo } from "@/lib/format";
+import { requireLogin } from "@/lib/require-login";
 
 export const metadata: Metadata = { title: "Settings" };
 export const dynamic = "force-dynamic";
 
 export default async function SettingsPage() {
+  await requireLogin();
   const loaded = await Promise.all([getFeeds(), getTopics()]).catch((error) => {
     console.error("Could not load the settings", error);
     return null;
@@ -77,6 +80,13 @@ export default async function SettingsPage() {
             <h2 className="mb-5 font-serif text-2xl">Updates</h2>
             <p className="mb-5 text-mist">New articles come in by themselves every hour.</p>
             <CheckNowButton />
+          </section>
+
+          <section>
+            <h2 className="mb-3 font-serif text-2xl">Account</h2>
+            <div className="-ml-4">
+              <LogOutButton />
+            </div>
           </section>
         </div>
       </main>

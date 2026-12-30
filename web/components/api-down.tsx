@@ -6,7 +6,7 @@ import { MAIN_BUTTON } from "@/lib/button";
 import { QuietPage } from "./quiet-page";
 
 /** The page works but the API doesn't, which is normal for a few seconds after starting. */
-export function ApiDown({ title }: { title: string }) {
+export function ApiDown({ title, isPrivate }: { title: string; isPrivate?: boolean }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
 
@@ -14,6 +14,7 @@ export function ApiDown({ title }: { title: string }) {
     <QuietPage
       title={title}
       scene="adrift"
+      isPrivate={isPrivate}
       action={
         <button disabled={pending} onClick={() => startTransition(() => router.refresh())} className={MAIN_BUTTON}>
           {pending ? "Trying again…" : "Try again"}

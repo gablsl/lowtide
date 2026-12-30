@@ -23,6 +23,7 @@ services:
       DB_URL: jdbc:postgresql://db:5432/lowtide
       DB_USER: lowtide
       DB_PASSWORD: ${DB_PASSWORD:-lowtide}
+      SETUP_CODE: ${SETUP_CODE:-} # on a server, set it in .env before the first start
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:

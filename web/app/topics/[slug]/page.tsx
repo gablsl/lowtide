@@ -12,6 +12,7 @@ import { TopicNav } from "@/features/topics/topic-nav";
 import { ApiError } from "@/lib/api-client";
 import { MAIN_BUTTON } from "@/lib/button";
 import { pageNumber } from "@/lib/page-number";
+import { requireLogin } from "@/lib/require-login";
 import { topicPath } from "@/lib/topic";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +21,7 @@ type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ page?:
 
 /** Returns null when the API isn't answering. */
 async function load({ params, searchParams }: Props) {
+  await requireLogin();
   const { slug } = await params;
   const page = pageNumber((await searchParams).page);
   try {

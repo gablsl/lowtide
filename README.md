@@ -15,6 +15,7 @@ Normal news sites show whatever gets clicks, and a lot of it is bad news. Lowtid
 - **Updates by itself**, when it starts and then every hour.
 - **Pause or remove** sources in Settings, and see which ones failed.
 - **One broken site never stops the others.**
+- **Private.** Without the login, the only page is the one to log in.
 
 ## Run it
 
@@ -24,7 +25,7 @@ You need [Docker](https://docs.docker.com/get-docker/).
 docker compose up --build
 ```
 
-Open http://localhost:3000. The first build takes a few minutes. Then a welcome screen helps you create your first topic and add a source to it. Its articles appear as soon as you add it. When today's edition is already full, a new source waits until tomorrow on the home page, but its articles are already in the page of its topic.
+Open http://localhost:3000. The first build takes a few minutes. First, create your account: there is only one, so nobody else can sign up after you. Then a welcome screen helps you create your first topic and add a source to it. Its articles appear as soon as you add it. When today's edition is already full, a new source waits until tomorrow on the home page, but its articles are already in the page of its topic.
 
 | Command | What it does |
 |---|---|
@@ -32,6 +33,12 @@ Open http://localhost:3000. The first build takes a few minutes. Then a welcome 
 | `docker compose logs -f api` | Shows what the API is doing |
 | `docker compose down` | Stops everything and keeps your data |
 | `docker compose down -v` | Stops everything and **deletes your sources and articles** |
+
+**Forgot the password?** Choose a new one with this command. It also logs out every device:
+
+```bash
+docker compose exec api java -jar app.jar reset-password
+```
 
 **On a phone:** once the site has HTTPS, open it and choose "Add to Home Screen" (iPhone) or "Install app" (Android). It then opens like an app, but it still needs internet.
 
@@ -62,10 +69,10 @@ It has four layers, and each one only knows the layers it needs:
 
 | Package | What it has | It can use |
 |---|---|---|
-| `domain` | Feeds, topics, articles, the expected errors, and interfaces for the outside world | Nothing else |
-| `application` | The use cases: follow a source, organize topics, refresh, mark as read, today's edition | `domain` |
+| `domain` | Feeds, topics, articles, the account, the expected errors, and interfaces for the outside world | Nothing else |
+| `application` | The use cases: follow a source, organize topics, refresh, mark as read, today's edition, sign up and log in | `domain` |
 | `infrastructure` | PostgreSQL, HTTP and the hourly schedule | `application`, `domain` |
-| `web` | The REST endpoints | `application`, `domain` |
+| `web` | The REST endpoints, and which ones are open | `application`, `domain` |
 
 The services depend on interfaces such as `FeedRepository`, and not on PostgreSQL. That's why their tests run in milliseconds, without a database or internet.
 
@@ -73,9 +80,10 @@ The services depend on interfaces such as `FeedRepository`, and not on PostgreSQ
 
 ```
 web/app/         the pages: they only put the pieces together
-web/features/    one folder for each subject (edition, topics, sources), with its components, types, API calls and tests
+web/features/    one folder for each subject (edition, topics, sources, account), with its components, types, API calls and tests
 web/components/  pieces that more than one feature uses
-web/lib/         code without a subject: the API client, dates, the site name
+web/lib/         code without a subject: the API client, dates, the site name, the login check
+web/proxy.ts     runs before every page, and sends whoever has no login to /login
 ```
 
 ### REST API
@@ -94,13 +102,29 @@ web/lib/         code without a subject: the API client, dates, the site name
 | `PATCH /api/v1/topics/{id}` | Renames it, and its `slug` changes too | 200, 400, 404, 409 |
 | `DELETE /api/v1/topics/{id}` | Deletes it, if it has no sources | 204, 404, 409 |
 | `PATCH /api/v1/articles/{id}` | Marks an article as read or not: `{"read": true}` | 204, 400, 404 |
+| `GET /api/v1/account` | *Open.* Says if there is an account, and if signing up needs a setup code | 200 |
+| `POST /api/v1/account` | *Open.* Creates the only account and logs in: `{"email": "...", "password": "...", "setupCode": "..."}` | 201, 400, 403, 409, 429 |
+| `POST /api/v1/session` | *Open.* Logs in: `{"email": "...", "password": "..."}` | 201, 401, 429 |
+| `GET /api/v1/session` | Says if the login is still good | 204, 401 |
+| `DELETE /api/v1/session` | Logs out | 204, 401 |
 | `GET /actuator/health` | Says if the API and the database work | 200, 503 |
 
 Errors use the standard [problem detail](https://www.rfc-editor.org/rfc/rfc9457) format, with the explanation in `detail`.
 
+Every endpoint needs a login and answers 401 without one, except the three marked *open* and the health check. The login is a token in the `X-Auth-Token` header.
+
+### The login
+
+1. The browser sends the email and the password to Next.js, and Next.js sends them to the API.
+2. `AccountService` checks the password against its Argon2id hash. `LoginAttempts` makes repeated guesses wait.
+3. Spring Session saves a new login in PostgreSQL and answers with its token.
+4. Next.js puts the token in a cookie that JavaScript can't read, and sends it to the API on every request.
+
+A login ends after 14 days without use. [SECURITY.md](SECURITY.md) explains the reason for each choice.
+
 ### Database
 
-Flyway runs the files in `api/src/main/resources/db/migration` in order, each one only once. To change a table, **add a new file** (`V6__...sql`). Never edit one that already ran.
+Flyway runs the files in `api/src/main/resources/db/migration` in order, each one only once. To change a table, **add a new file** (`V7__...sql`). Never edit one that already ran.
 
 ## Develop
 
@@ -112,7 +136,7 @@ cd api && ./gradlew bootRun             # API on http://localhost:8080
 cd web && npm install && npm run dev    # page on http://localhost:3000
 ```
 
-Before you commit:
+Before you commit (Docker must be running, because some API tests start a real PostgreSQL):
 
 ```bash
 cd api && ./gradlew build                                              # compiles and tests
@@ -125,6 +149,7 @@ GitHub Actions runs the same checks on every pull request.
 |---|---|---|
 | `DB_URL` | api | `jdbc:postgresql://localhost:5432/lowtide` |
 | `DB_USER`, `DB_PASSWORD` | api | `lowtide` |
+| `SETUP_CODE` | api | empty, so signing up asks for no code |
 | `API_URL` | web | `http://localhost:8080` |
 
 The other API settings, such as the interval and the size of the edition, are in `api/src/main/resources/application.yml`. To change the name, edit `web/lib/site.ts`. The colors, fonts and animations are in `web/app/globals.css`.
@@ -132,5 +157,5 @@ The other API settings, such as the interval and the size of the edition, are in
 ## More
 
 - [PLAN.md](PLAN.md): the goal, the decisions and what comes next
-- [SECURITY.md](SECURITY.md): what protects the project, and why it isn't ready for the internet
+- [SECURITY.md](SECURITY.md): what protects the project, and what is missing before it goes to the internet
 - [AGENTS.md](AGENTS.md): rules for AI coding agents, also useful for people

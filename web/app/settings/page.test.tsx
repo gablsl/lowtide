@@ -4,6 +4,8 @@ import { getFeeds } from "@/features/sources/api";
 import { getTopics } from "@/features/topics/api";
 import SettingsPage from "./page";
 
+vi.mock("@/lib/require-login", () => ({ requireLogin: vi.fn() }));
+vi.mock("@/features/account/actions", () => ({ logOut: vi.fn() }));
 vi.mock("@/features/sources/api", () => ({ getFeeds: vi.fn() }));
 vi.mock("@/features/topics/api", () => ({ getTopics: vi.fn() }));
 vi.mock("@/features/sources/actions", () => ({ addSource: vi.fn(), checkNow: vi.fn() }));
