@@ -25,7 +25,7 @@ You need [Docker](https://docs.docker.com/get-docker/).
 docker compose up --build
 ```
 
-Open http://localhost:3000. The first build takes a few minutes. First, create your account: there is only one, so nobody else can sign up after you. Then a welcome screen helps you create your first topic and add a source to it. Its articles appear as soon as you add it. When today's edition is already full, a new source waits until tomorrow on the home page, but its articles are already in the page of its topic.
+Open http://localhost:3000. The first build takes a few minutes. First, create your account: there is only one, so nobody else can sign up after you. Then a welcome screen asks for your first site and a topic for it. Its articles appear as soon as you add it. When today's edition is already full, a new source waits until tomorrow on the home page, but its articles are already in the page of its topic.
 
 | Command | What it does |
 |---|---|

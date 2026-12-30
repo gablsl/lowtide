@@ -10,7 +10,6 @@ import { Edition } from "@/features/edition/edition";
 import { Shore } from "@/features/edition/shore";
 import { AddSourceForm } from "@/features/sources/add-source-form";
 import { getFeeds } from "@/features/sources/api";
-import { AddTopicForm } from "@/features/topics/add-topic-form";
 import { getTopics } from "@/features/topics/api";
 import { TopicNav } from "@/features/topics/topic-nav";
 import { MAIN_BUTTON } from "@/lib/button";
@@ -50,21 +49,15 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* No Settings on the welcome page: the first steps are the only thing to do there. */}
+      {/* No Settings on the welcome page: the first site is the only thing to do there. */}
       <SiteHeader>{hasNoSources ? <LogOutButton /> : <SettingsLink />}</SiteHeader>
       {!hasNoSources && <TopicNav topics={topics} current={null} />}
 
       <main className="mx-auto max-w-6xl px-5 pt-2 md:px-8 md:pt-6">
         {hasNoSources ? (
-          topics.length === 0 ? (
-            <Welcome step="topic">
-              <AddTopicForm />
-            </Welcome>
-          ) : (
-            <Welcome step="source">
-              <AddSourceForm topics={topics} />
-            </Welcome>
-          )
+          <Welcome>
+            <AddSourceForm topics={topics} />
+          </Welcome>
         ) : (
           // Only for screen readers: every page needs a main title.
           <h1 className="sr-only">{SITE_NAME}, today&apos;s articles</h1>
