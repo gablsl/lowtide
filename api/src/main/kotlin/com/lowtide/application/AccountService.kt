@@ -21,14 +21,12 @@ class AccountService(
     private val attempts: LoginAttempts,
     private val properties: LowtideProperties,
 ) {
-    /** Checked when the email is wrong, so that answer takes the same time as a wrong password. */
     private val hashOfNobody by lazy { hasher.hash("nobody has this password") }
 
     fun exists(): Boolean = accounts.find() != null
 
     fun needsSetupCode(): Boolean = properties.account.setupCode.isNotBlank()
 
-    /** Works only once. After that, the API refuses every new account. */
     fun signUp(email: String, password: String, setupCode: String?) {
         if (exists()) throw AccountAlreadyExistsException()
         if (needsSetupCode()) checkSetupCode(setupCode.orEmpty())
@@ -38,7 +36,6 @@ class AccountService(
         if (!accounts.create(cleanEmail, hasher.hash(password))) throw AccountAlreadyExistsException()
     }
 
-    /** Throws the same error for a wrong email and a wrong password, so nobody learns which one was right. */
     fun checkCredentials(email: String, password: String) {
         attempts.start()
         val account = accounts.find()
@@ -49,7 +46,6 @@ class AccountService(
         attempts.succeeded()
     }
 
-    /** Only for the command on the server. Also logs out every device, because someone else may be using one. */
     fun resetPassword(password: String) {
         val account = accounts.find() ?: throw AccountNotFoundException()
         checkStrength(password, account.email)
@@ -59,13 +55,11 @@ class AccountService(
 
     private fun checkSetupCode(code: String) {
         attempts.start()
-        // This comparison takes the same time wherever the first difference is, so the time says nothing about the code.
         val right = MessageDigest.isEqual(code.toByteArray(), properties.account.setupCode.toByteArray())
         if (!right) throw WrongSetupCodeException()
         attempts.succeeded()
     }
 
-    /** Length is what makes a password strong. Asking for symbols only makes people write "Password1!". */
     private fun checkStrength(password: String, email: String) {
         if (password.length < MIN_PASSWORD) throw WeakPasswordException("Use at least $MIN_PASSWORD characters. A few random words work well")
         if (password.length > MAX_PASSWORD) throw WeakPasswordException("Use at most $MAX_PASSWORD characters")
@@ -77,8 +71,8 @@ class AccountService(
     private fun clean(email: String) = email.trim().lowercase()
 
     private companion object {
-        const val MIN_PASSWORD = 15 // what NIST SP 800-63B asks for when there is no second step
-        const val MAX_PASSWORD = 128 // very long ones would only keep the server busy
+        const val MIN_PASSWORD = 15
+        const val MAX_PASSWORD = 128
         val EMAIL = Regex("""[^\s@]+@[^\s@]+""")
         val EASY = listOf("1234567890", "qwertyuiop", "passwordpassword", "abcdefghij", "lowtidelowtide")
     }

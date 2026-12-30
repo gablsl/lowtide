@@ -12,7 +12,6 @@ import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 
-/** Downloads from the internet with limits: only public addresses, a maximum time and a maximum size. */
 @Component
 class HttpPageFetcher(
     properties: LowtideProperties,
@@ -21,7 +20,6 @@ class HttpPageFetcher(
 
     private val limits = properties.fetcher
 
-    // Redirects are followed by hand, because each new address has to be checked too.
     private val http = HttpClient.newBuilder()
         .connectTimeout(limits.connectTimeout)
         .followRedirects(HttpClient.Redirect.NEVER)

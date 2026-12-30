@@ -10,7 +10,6 @@ import { SITE_NAME } from "@/lib/site";
 export const metadata: Metadata = { title: "Log in" };
 export const dynamic = "force-dynamic";
 
-/** The only page for someone without a login. While there is no account it is "Sign up", and after that "Log in". */
 export default async function LoginPage() {
   const loaded = await Promise.all([getAccountStatus(), isLoggedIn()]).catch((error) => {
     console.error("Could not load the login page", error);
@@ -36,7 +35,6 @@ export default async function LoginPage() {
         <AccountForm mode={account.exists ? "log in" : "sign up"} needsSetupCode={account.needsSetupCode} />
       </main>
 
-      {/* Below the form on a phone, and beside it on a bigger screen. */}
       <div className="relative mt-auto overflow-hidden lg:m-4 lg:rounded-3xl lg:bg-shallow">
         <div className="lg:absolute lg:inset-x-0 lg:bottom-0">
           <SeaScene scene="adrift" />

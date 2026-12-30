@@ -23,10 +23,6 @@ import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler
 
-/**
- * Turns errors into the standard "problem detail" format (RFC 9457).
- * The parent class does the same for Spring's own errors, such as an invalid body.
- */
 @RestControllerAdvice
 class ApiExceptionHandler : ResponseEntityExceptionHandler() {
 
@@ -34,7 +30,6 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
     fun onLowtideException(error: LowtideException): ProblemDetail =
         ProblemDetail.forStatusAndDetail(statusOf(error), error.message)
 
-    // No "else": if someone adds a new exception, the compiler asks for its status here.
     private fun statusOf(error: LowtideException): HttpStatus = when (error) {
         is FeedNotFoundException, is TopicNotFoundException, is ArticleNotFoundException,
         is AccountNotFoundException,

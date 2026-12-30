@@ -1,7 +1,6 @@
 import { fullDate, timeAgo } from "@/lib/format";
 import type { Article } from "./types";
 
-/** The line under the title draws itself from left to right when you point at the article. */
 export function ArticleTitle({ children, className }: { children: string; className: string }) {
   return (
     <h2 className={`font-serif text-balance transition-colors duration-500 group-data-read:text-mist ${className}`}>
@@ -20,7 +19,6 @@ export function ArticleMeta({ article }: { article: Article }) {
       <time dateTime={article.publishedAt} title={fullDate(article.publishedAt)}>
         {timeAgo(article.publishedAt)}
       </time>
-      {/* A word, because a softer color alone is easy to miss. */}
       {article.read && <span>Read</span>}
     </p>
   );

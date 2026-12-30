@@ -17,7 +17,6 @@ import kotlin.system.exitProcess
 @EnableScheduling
 class LowtideApplication {
 
-    /** The code asks this for the time, so the tests can choose which day it is. */
     @Bean
     fun clock(): Clock = Clock.systemUTC()
 }
@@ -26,7 +25,6 @@ fun main(args: Array<String>) {
     if ("reset-password" in args) resetPassword() else runApplication<LowtideApplication>(*args)
 }
 
-/** Starts without the web part, because the API is probably running and already uses its port. */
 private fun resetPassword() {
     val context = SpringApplicationBuilder(LowtideApplication::class.java)
         .web(WebApplicationType.NONE)

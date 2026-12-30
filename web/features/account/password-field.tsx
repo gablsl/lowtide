@@ -4,7 +4,6 @@ import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 import { FIELD } from "@/lib/field";
 
-/** Has a button to show the password, which avoids mistakes better than typing it twice. */
 export function PasswordField({ isNew }: { isNew: boolean }) {
   const [visible, setVisible] = useState(false);
   const Icon = visible ? EyeOff : Eye;
@@ -22,7 +21,6 @@ export function PasswordField({ isNew }: { isNew: boolean }) {
           required
           minLength={isNew ? 15 : undefined}
           maxLength={128}
-          // Tells the password manager if it should create a password or fill the saved one.
           autoComplete={isNew ? "new-password" : "current-password"}
           aria-describedby={isNew ? "password-help" : undefined}
           className={`pr-13 ${FIELD}`}

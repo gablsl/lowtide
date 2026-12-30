@@ -12,10 +12,8 @@ import org.springframework.stereotype.Service
 import java.util.concurrent.Callable
 import java.util.concurrent.Executors
 
-/** `error` is null when the feed worked. */
 data class RefreshResult(val source: String, val newArticles: Int, val error: String?)
 
-/** Brings articles from the feeds into the database. */
 @Service
 class IngestionService(
     private val feeds: FeedRepository,
@@ -25,7 +23,6 @@ class IngestionService(
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
 
-    /** Checks all the enabled feeds at the same time, so a slow site doesn't delay the others. */
     fun refreshAll(): List<RefreshResult> {
         val enabled = feeds.findAll().filter { it.enabled }
         return Executors.newVirtualThreadPerTaskExecutor().use { executor ->
@@ -33,7 +30,6 @@ class IngestionService(
         }
     }
 
-    /** An error stays inside its own feed: it is recorded, and never stops the others. */
     private fun refresh(feed: Feed): RefreshResult =
         try {
             RefreshResult(feed.name, save(feed, reader.read(feed.url).articles), error = null)
@@ -44,7 +40,6 @@ class IngestionService(
             RefreshResult(feed.name, 0, message)
         }
 
-    /** Saves the newest articles that we don't have yet, and returns how many they were. */
     fun save(feed: Feed, found: List<NewArticle>): Int {
         val added = found.sortedByDescending { it.publishedAt }
             .take(properties.ingestion.articlesPerFeed)

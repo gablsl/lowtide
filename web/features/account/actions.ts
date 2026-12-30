@@ -7,7 +7,6 @@ import { ApiError } from "@/lib/api-client";
 import { LOGIN_COOKIE, LOGIN_COOKIE_OPTIONS } from "@/lib/login-cookie";
 import { createAccount, createLogin, endLogin } from "./api";
 
-/** The password never goes back to the page. */
 export type LoginResult = { message: string; email: string };
 
 export async function signUp(_previous: LoginResult | null, form: FormData): Promise<LoginResult> {
@@ -23,7 +22,6 @@ export async function logOut(): Promise<void> {
   try {
     await endLogin();
   } catch (error) {
-    // Without the cookie this browser is out anyway, so the person isn't stuck.
     console.error("The API could not end the login", error);
   }
   (await cookies()).set(LOGIN_COOKIE, "", { ...LOGIN_COOKIE_OPTIONS, maxAge: 0 });
@@ -43,7 +41,6 @@ async function enter(form: FormData, ask: (email: string, password: string) => P
   return leaveTo("/");
 }
 
-/** Forgets the pages the browser kept, so nothing from before the change appears. */
 function leaveTo(path: string): never {
   revalidatePath("/", "layout");
   redirect(path);

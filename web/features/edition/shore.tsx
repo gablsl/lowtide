@@ -1,8 +1,6 @@
-/** The end of the page: the last waves reach the sand, and there is nothing more to read. */
 export function Shore() {
   return (
     <footer className="mt-24 overflow-x-clip">
-      {/* The waves are drawn lower than the picture (to 240), so no gap appears when they move up. */}
       <svg
         aria-hidden
         viewBox="0 0 1440 170"

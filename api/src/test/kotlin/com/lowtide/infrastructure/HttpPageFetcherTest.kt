@@ -11,7 +11,6 @@ import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-/** Uses a small real server on this computer. The size limit in the test properties is 100 bytes. */
 class HttpPageFetcherTest {
 
     private val server = HttpServer.create(InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0).apply {

@@ -15,17 +15,11 @@ import java.time.format.DateTimeFormatter
 
 data class ParsedFeed(val title: String, val articles: List<NewArticle>)
 
-/**
- * Turns the XML of a feed into articles. Every site fills its feed differently,
- * so each field is searched in several places.
- */
 @Component
 class FeedParser {
 
-    /** Returns null when the content is not a feed. */
     fun parse(xml: ByteArray): ParsedFeed? {
         val document = Jsoup.parse(ByteArrayInputStream(xml), null, "", Parser.xmlParser())
-        // RSS calls each article "item"; Atom calls it "entry".
         val items = document.getElementsByTag("item") + document.getElementsByTag("entry")
         if (items.isEmpty()) return null
 
@@ -33,14 +27,12 @@ class FeedParser {
         return ParsedFeed(title.orEmpty().ifBlank { "Untitled" }, items.mapNotNull(::toArticle))
     }
 
-    /** Returns null when an item has no title, no valid link or no date. */
     private fun toArticle(item: Element): NewArticle? {
         val title = Jsoup.parse(item.childText("title") ?: return null).text()
         val url = findUrl(item) ?: return null
         val publishedAt = findDate(item) ?: return null
         if (title.isBlank()) return null
 
-        // The same article can appear as a short summary, as full content, or both.
         val bodies = listOf("description", "summary", "content:encoded", "content")
             .mapNotNull { item.childText(it) }
             .map { Jsoup.parse(it) }
@@ -83,7 +75,7 @@ class FeedParser {
             ?: item.childAttribute("media:content", "url")
         return httpUrlOrNull(fromFeed) ?: bodies.firstNotNullOfOrNull { body ->
             body.select("img")
-                .filterNot { it.attr("width") == "1" || it.attr("height") == "1" } // tracking pixels
+                .filterNot { it.attr("width") == "1" || it.attr("height") == "1" }
                 .firstNotNullOfOrNull { httpUrlOrNull(it.attr("src")) }
         }
     }
@@ -91,10 +83,8 @@ class FeedParser {
     private fun excerptOf(body: Document): String? {
         val copy = body.clone()
         copy.select("figure, script, style, iframe").remove()
-        // WordPress adds this line to the end of every summary.
         copy.select("p").filter { it.text().startsWith("The post ") && "appeared first on" in it.text() }
             .forEach { it.remove() }
-        // Some posts start with "By Ana Souza, Leo Lima", which is not a useful summary.
         copy.selectFirst("p")?.takeIf { AUTHORS.matches(it.text()) }?.remove()
         return shorten(copy.text()).takeIf { it.isNotBlank() }
     }
@@ -113,7 +103,6 @@ class FeedParser {
     private companion object {
         const val MAX_EXCERPT = 200
 
-        /** Starts with "By" and has no full stop, so it is a list of names and not a sentence. */
         val AUTHORS = Regex("By:? [^.]+")
     }
 }

@@ -3,7 +3,6 @@ import { ArticleMeta, ArticleTitle } from "./article-text";
 import { Cover } from "./cover";
 import type { Article } from "./types";
 
-/** A card with a big image, for the grid below the highlight. */
 export function StoryCard({ article }: { article: Article }) {
   return (
     <article>

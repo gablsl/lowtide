@@ -5,7 +5,6 @@ import { getFeeds } from "@/features/sources/api";
 import { getTopics } from "@/features/topics/api";
 import HomePage from "./page";
 
-// Only a real Next.js page has a router.
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("@/lib/require-login", () => ({ requireLogin: vi.fn() }));
 vi.mock("@/features/account/actions", () => ({ logOut: vi.fn() }));
@@ -13,7 +12,6 @@ vi.mock("@/features/edition/api", () => ({ getEdition: vi.fn() }));
 vi.mock("@/features/sources/api", () => ({ getFeeds: vi.fn() }));
 vi.mock("@/features/topics/api", () => ({ getTopics: vi.fn() }));
 vi.mock("@/features/edition/actions", () => ({ markAsRead: vi.fn() }));
-// The form imports the actions, and the actions import code that only runs on the server.
 vi.mock("@/features/sources/actions", () => ({ addSource: vi.fn() }));
 
 const topic = { id: 1, name: "Engineering", slug: "engineering" };

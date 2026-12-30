@@ -24,7 +24,6 @@ class TopicController(private val topics: TopicService, private val pages: Topic
     @GetMapping
     fun list(): List<TopicResponse> = topics.list().map { it.toResponse() }
 
-    /** Uses the slug, because it's what the address of the page has. The first page is 1. */
     @GetMapping("/{slug}/articles")
     fun articles(@PathVariable("slug") slug: String, @RequestParam("page", defaultValue = "1") page: Int): TopicPageResponse =
         pages.find(slug, page).toResponse()

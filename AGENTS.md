@@ -39,7 +39,8 @@ Before you say that something is done, run the commands for the part you changed
 ## Code rules
 
 - Write simple code that a junior developer can read. Add a class or an abstraction only when something needs it now.
-- Write code, comments and interface text in English. Comments explain **why**, not what.
+- Write code and interface text in English.
+- Don't add comments, unless they are about something sensitive or important.
 - Ask before you add a dependency, and say what it replaces.
 - Spring Boot chooses the versions in `build.gradle.kts`. Only add a version when Spring Boot doesn't manage the library.
 - SQL values always go in with `.param()`. Never build SQL by joining strings.

@@ -19,7 +19,7 @@ test("the password starts hidden, and the button shows it", () => {
 test("tells the password manager what each form needs", () => {
   render(<AccountForm mode="log in" needsSetupCode />);
   expect(password().autocomplete).toBe("current-password");
-  expect(screen.queryByLabelText(/Setup code/)).toBeNull(); // only for signing up
+  expect(screen.queryByLabelText(/Setup code/)).toBeNull();
   cleanup();
 
   render(<AccountForm mode="sign up" needsSetupCode />);

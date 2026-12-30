@@ -21,7 +21,6 @@ class AccountController(private val accounts: AccountService) {
 
     private val securityContexts = HttpSessionSecurityContextRepository()
 
-    /** Open to everyone: the page needs it to choose between "Log in" and "Sign up". */
     @GetMapping("/account")
     fun status() = AccountStatusResponse(exists = accounts.exists(), needsSetupCode = accounts.needsSetupCode())
 
@@ -43,7 +42,6 @@ class AccountController(private val accounts: AccountService) {
         return startSession(request, response)
     }
 
-    /** Answers 204 when the login is still good. Without one, the security rules already answered 401. */
     @GetMapping("/session")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun check() = Unit
@@ -54,7 +52,6 @@ class AccountController(private val accounts: AccountService) {
         request.getSession(false)?.invalidate()
     }
 
-    /** Always a new session: if someone planted an old token before the login, it stays useless. */
     private fun startSession(request: HttpServletRequest, response: HttpServletResponse): LoginResponse {
         request.getSession(false)?.invalidate()
         val context = SecurityContextHolder.createEmptyContext()

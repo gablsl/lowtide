@@ -1,6 +1,5 @@
 package com.lowtide.application.reader
 
-/** Only http(s) addresses are accepted, because the page shows them as links and images. */
 internal fun httpUrlOrNull(value: String?): String? =
     value?.trim()?.takeIf { it.startsWith("https://") || it.startsWith("http://") }
 

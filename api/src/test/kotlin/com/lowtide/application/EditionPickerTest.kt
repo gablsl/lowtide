@@ -7,7 +7,6 @@ import kotlin.test.assertEquals
 
 class EditionPickerTest {
 
-    /** A bigger hour is a newer article. */
     private fun article(id: Long, feedId: Long, topic: String, hour: Int) =
         anArticle(id, feedId, topic, Instant.parse("2026-12-20T00:00:00Z").plusSeconds(hour * 3600L))
 

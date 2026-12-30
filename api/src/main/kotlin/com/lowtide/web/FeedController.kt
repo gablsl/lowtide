@@ -41,7 +41,6 @@ class FeedController(private val feeds: FeedService, private val ingestion: Inge
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun unfollow(@PathVariable("id") id: Long) = feeds.unfollow(id)
 
-    /** An action and not a resource, so it is a POST with a verb. */
     @PostMapping("/refresh")
     fun refresh(): List<RefreshResult> = ingestion.refreshAll()
 }

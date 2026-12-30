@@ -1,4 +1,3 @@
-/** The sea at dusk. Used for articles without an image, and on the welcome screen. */
 export function GenericCover() {
   return (
     <svg aria-hidden viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 size-full">

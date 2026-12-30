@@ -9,7 +9,6 @@ import org.springframework.stereotype.Component
 
 const val COMMAND_PROFILE = "command"
 
-/** Asks for the new password in the terminal, so it doesn't stay in the history of commands. */
 @Component
 @Profile(COMMAND_PROFILE)
 class ResetPasswordCommand(private val accounts: AccountService) : ApplicationRunner {

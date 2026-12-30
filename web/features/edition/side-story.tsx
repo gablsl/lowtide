@@ -3,7 +3,6 @@ import { ArticleMeta, ArticleTitle } from "./article-text";
 import { Cover } from "./cover";
 import type { Article } from "./types";
 
-/** A small story for the column beside the highlight. */
 export function SideStory({ article }: { article: Article }) {
   return (
     <article>

@@ -16,12 +16,10 @@ class TopicService(private val topics: TopicRepository) {
     fun create(name: String): Topic =
         topics.add(name.trim(), slugOf(name)) ?: throw TopicAlreadyExistsException()
 
-    /** The address changes with the name, so the two always match. */
     fun rename(id: Long, name: String): Topic {
         val slug = slugOf(name)
         if (topics.findById(id) == null) throw TopicNotFoundException(id)
         val sameSlug = topics.findBySlug(slug)
-        // The same topic can keep its slug, for example from "games" to "Games".
         if (sameSlug != null && sameSlug.id != id) throw TopicAlreadyExistsException()
         return topics.rename(id, name.trim(), slug) ?: throw TopicNotFoundException(id)
     }

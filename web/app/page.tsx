@@ -16,7 +16,7 @@ import { MAIN_BUTTON } from "@/lib/button";
 import { requireLogin } from "@/lib/require-login";
 import { SITE_NAME } from "@/lib/site";
 
-export const dynamic = "force-dynamic"; // always read the newest articles
+export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   await requireLogin();
@@ -49,7 +49,6 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* No Settings on the welcome page: the first site is the only thing to do there. */}
       <SiteHeader>{hasNoSources ? <LogOutButton /> : <SettingsLink />}</SiteHeader>
       {!hasNoSources && <TopicNav topics={topics} current={null} />}
 
@@ -59,7 +58,6 @@ export default async function HomePage() {
             <AddSourceForm topics={topics} />
           </Welcome>
         ) : (
-          // Only for screen readers: every page needs a main title.
           <h1 className="sr-only">{SITE_NAME}, today&apos;s articles</h1>
         )}
 
