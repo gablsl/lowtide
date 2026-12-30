@@ -57,7 +57,10 @@ interface ArticleRepository {
     /** Returns false when the article doesn't exist. */
     fun setRead(id: Long, read: Boolean): Boolean
 
-    /** The newest first, from the enabled feeds of the topic. Skips the first `skip` articles. */
+    /**
+     * The newest first, from the enabled feeds of the topic. Skips the first `skip` articles.
+     * When a feed repeats a title, only the newest one appears.
+     */
     fun findByTopic(topicId: Long, skip: Long, limit: Int): List<Article>
 }
 
@@ -69,7 +72,10 @@ interface EditionRepository {
     /** Includes the places of paused feeds, so their articles can come back. */
     fun findUsedPositions(date: LocalDate): Set<Int>
 
-    /** Articles that can still enter this edition: not read, not older than `oldest`, and from an enabled feed. */
+    /**
+     * Articles that can still enter this edition: not read, not older than `oldest`, and from an enabled feed.
+     * When a feed repeats a title, only the newest one counts, and never next to another one in the same edition.
+     */
     fun findCandidates(date: LocalDate, oldest: Instant): List<Article>
 
     /** Does nothing when the place is taken or the article is already in this edition. */
