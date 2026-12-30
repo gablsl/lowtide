@@ -4,7 +4,6 @@ import { QuietPage } from "@/components/quiet-page";
 import { SettingsLink } from "@/components/settings-link";
 import { SiteHeader } from "@/components/site-header";
 import { Welcome } from "@/components/welcome";
-import { LogOutButton } from "@/features/account/log-out-button";
 import { getEdition } from "@/features/edition/api";
 import { Edition } from "@/features/edition/edition";
 import { Shore } from "@/features/edition/shore";
@@ -49,7 +48,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <SiteHeader>{hasNoSources ? <LogOutButton /> : <SettingsLink />}</SiteHeader>
+      <SiteHeader>{!hasNoSources && <SettingsLink />}</SiteHeader>
       {!hasNoSources && <TopicNav topics={topics} current={null} />}
 
       <main className="mx-auto max-w-6xl px-5 pt-2 md:px-8 md:pt-6">
