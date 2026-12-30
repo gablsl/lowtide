@@ -60,3 +60,18 @@ fun Topic.toResponse() = TopicResponse(id, name, slug)
 fun TopicPage.toResponse() = TopicPageResponse(topic.toResponse(), articles.map { it.toResponse() }, hasOlder)
 
 fun Article.toResponse() = ArticleResponse(id, source, topic, title, url, excerpt, imageUrl, publishedAt, read)
+
+data class AccountStatusResponse(val exists: Boolean, val needsSetupCode: Boolean)
+
+/** `toString` hides the password, so it never ends in a log by accident. */
+data class SignUpRequest(val email: String, val password: String, val setupCode: String? = null) {
+    override fun toString() = "SignUpRequest"
+}
+
+data class LoginRequest(val email: String, val password: String) {
+    override fun toString() = "LoginRequest"
+}
+
+data class LoginResponse(val token: String) {
+    override fun toString() = "LoginResponse"
+}

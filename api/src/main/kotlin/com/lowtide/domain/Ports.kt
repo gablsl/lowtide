@@ -82,6 +82,26 @@ interface EditionRepository {
     fun add(date: LocalDate, position: Int, articleId: Long)
 }
 
+interface AccountRepository {
+    fun find(): Account?
+
+    /** Returns false when there is already an account. */
+    fun create(email: String, passwordHash: String): Boolean
+
+    fun changePassword(passwordHash: String)
+}
+
+interface LoginRepository {
+    /** Logs out every device. */
+    fun endAll()
+}
+
+interface PasswordHasher {
+    fun hash(password: String): String
+
+    fun matches(password: String, hash: String): Boolean
+}
+
 fun interface PageFetcher {
     /** Downloads a page or a feed. Throws [PageUnavailableException] when it can't. */
     fun fetch(url: String): ByteArray
