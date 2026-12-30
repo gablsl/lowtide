@@ -49,6 +49,12 @@ class JdbcArticleRepository(private val jdbc: JdbcClient) : ArticleRepository {
             join topics on topics.id = feeds.topic_id
             where topics.id = :topicId
               and feeds.enabled
+              and not exists (
+                  select 1 from articles newer
+                  where newer.feed_id = articles.feed_id
+                    and lower(newer.title) = lower(articles.title)
+                    and (newer.published_at, newer.id) > (articles.published_at, articles.id)
+              )
             order by articles.published_at desc, articles.id desc
             limit :limit offset :skip
             """,
