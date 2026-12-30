@@ -1,5 +1,6 @@
 package com.lowtide.application
 
+import com.lowtide.application.reader.DiscoveredFeed
 import com.lowtide.application.reader.FeedReader
 import com.lowtide.domain.Feed
 import com.lowtide.domain.FeedAlreadyExistsException
@@ -8,6 +9,7 @@ import com.lowtide.domain.FeedRepository
 import com.lowtide.domain.NewFeed
 import com.lowtide.domain.TopicNotFoundException
 import com.lowtide.domain.TopicRepository
+import com.lowtide.domain.slugOf
 import org.springframework.stereotype.Service
 
 /** What the reader can do with their sources. */
@@ -23,7 +25,25 @@ class FeedService(
     /** Accepts the address of a feed or of a normal page, and brings in its first articles. */
     fun follow(address: String, topicId: Long): Feed {
         requireTopic(topicId) // before the download, because the download is slow
+        return save(reader.discover(address), topicId)
+    }
+
+    /** Like [follow], but creates the topic too. When the topic already exists, it uses that one. */
+    fun followInNewTopic(address: String, topicName: String): Feed {
+        val slug = slugOf(topicName) // a wrong name fails here, before the slow download
         val found = reader.discover(address)
+        // Only now, so an address that doesn't work leaves no empty topic behind.
+        val created = topics.add(topicName.trim(), slug)
+        val topic = created ?: topics.findBySlug(slug) ?: throw TopicNotFoundException(slug)
+        try {
+            return save(found, topic.id)
+        } catch (e: FeedAlreadyExistsException) {
+            if (created != null) topics.delete(created.id)
+            throw e
+        }
+    }
+
+    private fun save(found: DiscoveredFeed, topicId: Long): Feed {
         val feed = feeds.add(NewFeed(name = found.title, topicId = topicId, url = found.url))
             ?: throw FeedAlreadyExistsException()
         ingestion.save(feed, found.articles)

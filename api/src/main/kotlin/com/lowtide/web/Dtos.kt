@@ -4,6 +4,7 @@ import com.lowtide.application.TopicPage
 import com.lowtide.domain.Article
 import com.lowtide.domain.Feed
 import com.lowtide.domain.Topic
+import jakarta.validation.constraints.AssertTrue
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Size
 import java.time.Instant
@@ -13,10 +14,16 @@ import java.time.Instant
  * change the code inside without breaking who uses the API.
  */
 
+/** The topic is one that exists (`topicId`) or the name of a new one (`newTopic`). */
 data class FollowFeedRequest(
     @field:NotBlank @field:Size(max = 2000) val url: String,
-    val topicId: Long,
-)
+    val topicId: Long? = null,
+    @field:Size(max = 60) val newTopic: String? = null,
+) {
+    /** With both, we would have to guess which one the person wants. */
+    @get:AssertTrue
+    val hasOneTopic: Boolean get() = (topicId == null) != (newTopic == null)
+}
 
 /** What is missing doesn't change. */
 data class UpdateFeedRequest(val enabled: Boolean? = null, val topicId: Long? = null)
