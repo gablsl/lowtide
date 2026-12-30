@@ -13,10 +13,7 @@ export function Shore() {
         <path className="animate-wash fill-[#cfd9d4]" d="M0 136C240 108 470 152 760 134S1230 116 1440 142V240H0Z" />
         <path className="fill-shore" d="M0 143C240 116 470 159 760 141S1230 124 1440 149V240H0Z" />
       </svg>
-      <div className="relative -mt-px bg-shore px-5 pb-16 pt-6 text-center text-sea">
-        <p className="font-serif text-3xl font-medium md:text-4xl">You&apos;re all caught up</p>
-        <p className="mt-2">That&apos;s everything for today. Go enjoy your day.</p>
-      </div>
+      <div className="relative -mt-px h-16 bg-shore" />
     </footer>
   );
 }
