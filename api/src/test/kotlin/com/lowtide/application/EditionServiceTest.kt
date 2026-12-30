@@ -65,7 +65,7 @@ class EditionServiceTest {
         val today = editionAt(morning)
         addArticles(20L..29L, morning + Duration.ofHours(1))
 
-        assertEquals(today, editionAt(Instant.parse("2026-12-21T02:59:00Z"))) // 23:59 in São Paulo
+        assertEquals(today, editionAt(Instant.parse("2026-12-21T02:59:00Z")))
         assertEquals((20L..29L).toList(), editionAt(Instant.parse("2026-12-21T03:00:00Z")))
     }
 }

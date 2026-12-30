@@ -5,16 +5,12 @@ import { SiteHeader } from "./site-header";
 type Props = {
   title: string;
   scene: Scene;
-  /** The menu of topics, when there is one. */
   nav?: React.ReactNode;
-  /** What to do next: one link or button. */
   action: React.ReactNode;
   children: React.ReactNode;
-  /** False for someone who didn't log in, so the page has no link to Settings. */
   isPrivate?: boolean;
 };
 
-/** A whole page for when there is nothing to show: it says what happened and what to do. */
 export function QuietPage({ title, scene, nav, action, children, isPrivate = true }: Props) {
   return (
     <div className="flex min-h-dvh flex-col">

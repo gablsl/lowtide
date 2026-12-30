@@ -7,12 +7,11 @@ import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Component
 
 @Component
-@Profile("!$COMMAND_PROFILE") // the commands of the terminal shouldn't download news
+@Profile("!$COMMAND_PROFILE")
 class IngestionScheduler(private val ingestion: IngestionService) {
 
     private val log = LoggerFactory.getLogger(javaClass)
 
-    /** Runs when the API starts, and then again after each interval. */
     @Scheduled(fixedDelayString = "\${lowtide.ingestion.interval}")
     fun refresh() {
         val results = ingestion.refreshAll()

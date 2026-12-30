@@ -19,7 +19,6 @@ export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ page?: string | string[] }> };
 
-/** Returns null when the API isn't answering. */
 async function load({ params, searchParams }: Props) {
   await requireLogin();
   const { slug } = await params;
@@ -40,7 +39,6 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 const PAGE_LINK = "rounded-lg bg-shallow px-5 py-3 font-semibold transition-colors hover:bg-ripple";
 
 export default async function TopicPage(props: Props) {
-  // The menu is an extra: if only it fails, the articles still appear.
   const [found, topics] = await Promise.all([load(props), getTopics().catch(() => [])]);
 
   if (found === null) return <ApiDown title="This topic can't load" />;

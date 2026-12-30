@@ -1,11 +1,5 @@
-/**
- * "ashore": the tide went out and left the boat on the sand. For a page that isn't there.
- * "adrift": the boat waits on the water. For something that failed.
- * "calm": only the sea. For when there is nothing to read.
- */
 export type Scene = "ashore" | "adrift" | "calm";
 
-/** The picture at the bottom of a page that has nothing to show. */
 export function SeaScene({ scene }: { scene: Scene }) {
   return (
     <div aria-hidden className="relative h-[44dvh] max-h-[30rem] min-h-72 overflow-hidden">
@@ -19,8 +13,6 @@ export function SeaScene({ scene }: { scene: Scene }) {
   );
 }
 
-// The water is stretched to any width. The boat is a separate picture, so it always keeps its shape.
-// The waves start and end outside the picture, to hide their ends when they move.
 const WATER = "absolute inset-0 size-full overflow-visible";
 
 function Beach() {
@@ -31,7 +23,6 @@ function Beach() {
         <path className="animate-drift fill-[#3a626b]" d="M0 158C230 146 470 168 740 156S1210 148 1440 160V400H0Z" />
         <path className="animate-wash fill-[#cfd9d4]" d="M0 190C240 176 480 204 760 188S1220 178 1440 194V420H0Z" />
         <path className="fill-shore" d="M0 200C240 186 480 212 760 197S1220 188 1440 203V400H0Z" />
-        {/* Water that stayed behind, and the marks of the waves in the sand. */}
         <path className="fill-[#3a626b]" d="M170 306C230 290 372 292 418 306S352 326 282 325S120 320 170 306Z" />
         <path className="fill-[#3a626b]" d="M1130 268C1170 258 1262 260 1290 269S1240 282 1200 281S1100 277 1130 268Z" />
         <g className="fill-none stroke-[#8f7650]" strokeWidth="2">
@@ -69,7 +60,6 @@ function OpenSea({ withBoat }: { withBoat: boolean }) {
   );
 }
 
-/** Without wind or water, the sails are down. */
 function Boat({ sails = false, className }: { sails?: boolean; className: string }) {
   return (
     <svg viewBox="0 0 120 100" className={`block w-full overflow-visible ${className}`}>

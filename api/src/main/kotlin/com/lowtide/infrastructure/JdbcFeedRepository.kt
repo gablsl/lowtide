@@ -53,7 +53,7 @@ class JdbcFeedRepository(private val jdbc: JdbcClient) : FeedRepository {
             .query { row: ResultSet, _: Int -> row.getLong("id") }
             .optional()
             .getOrNull()
-            ?.let(::findById) // reads it again to get its topic
+            ?.let(::findById)
 
     override fun setEnabled(id: Long, enabled: Boolean): Feed? {
         jdbc.sql("update feeds set enabled = :enabled where id = :id")
@@ -78,7 +78,6 @@ class JdbcFeedRepository(private val jdbc: JdbcClient) : FeedRepository {
             .update()
     }
 
-    /** The articles go too, because of "on delete cascade" in the table. */
     override fun delete(id: Long): Boolean =
         jdbc.sql("delete from feeds where id = :id").param("id", id).update() == 1
 

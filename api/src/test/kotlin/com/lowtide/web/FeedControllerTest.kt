@@ -23,7 +23,6 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import org.springframework.test.web.servlet.setup.MockMvcBuilders
 import kotlin.test.Test
 
-/** Checks the HTTP side: status codes, headers and the format of the errors. */
 class FeedControllerTest {
 
     private val topics = FakeTopicRepository().apply {

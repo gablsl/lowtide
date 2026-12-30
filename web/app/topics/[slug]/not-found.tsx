@@ -4,7 +4,6 @@ import { getTopics } from "@/features/topics/api";
 import { TopicNav } from "@/features/topics/topic-nav";
 import { MAIN_BUTTON } from "@/lib/button";
 
-/** Renaming a topic changes its address, so an old bookmark can end here. The menu shows the new names. */
 export default async function TopicNotFound() {
   const topics = await getTopics().catch(() => []);
 

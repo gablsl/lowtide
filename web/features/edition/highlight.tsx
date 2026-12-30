@@ -3,7 +3,6 @@ import { ArticleMeta, ArticleTitle } from "./article-text";
 import { Cover } from "./cover";
 import type { Article } from "./types";
 
-/** The big story of the day. The image sinks into the page, and the text starts over it. */
 export function Highlight({ article }: { article: Article }) {
   return (
     <article>

@@ -4,7 +4,6 @@ const BESIDE = 3;
 
 export type EditionLayout = { highlight: Article; beside: Article[]; below: Article[] };
 
-/** Decides where each article goes: 1 big, 3 beside it, and the others below. */
 export function layOut(articles: Article[]): EditionLayout | null {
   const [highlight, ...others] = articles;
   if (!highlight) return null;

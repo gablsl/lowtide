@@ -1,7 +1,6 @@
 import { SITE_NAME } from "@/lib/site";
 import { GenericCover } from "./generic-cover";
 
-/** The home page while there are no sources. The page puts the form in it. */
 export function Welcome({ children }: { children: React.ReactNode }) {
   return (
     <div className="animate-surface grid items-center gap-10 pb-20 lg:grid-cols-2 lg:gap-16 lg:pt-10">

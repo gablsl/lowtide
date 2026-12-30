@@ -8,7 +8,6 @@ import org.springframework.stereotype.Component
 
 data class DiscoveredFeed(val url: String, val title: String, val articles: List<NewArticle>)
 
-/** Downloads and understands feeds and pages. */
 @Component
 class FeedReader(
     private val fetcher: PageFetcher,
@@ -18,7 +17,6 @@ class FeedReader(
     fun read(url: String): ParsedFeed =
         feedParser.parse(fetcher.fetch(url)) ?: throw UnreadableFeedException("This address is not a feed any more")
 
-    /** Finds the feed of an address, which can be the feed itself or a page that announces one. */
     fun discover(address: String): DiscoveredFeed {
         val url = withProtocol(address.trim())
         val content = fetcher.fetch(url)
@@ -29,7 +27,6 @@ class FeedReader(
         return usable(feedUrl, read(feedUrl))
     }
 
-    /** A cover is optional, so a page that fails just means "no cover". */
     fun findCover(articleUrl: String): String? =
         try {
             pageParser.findCover(fetcher.fetch(articleUrl), articleUrl)

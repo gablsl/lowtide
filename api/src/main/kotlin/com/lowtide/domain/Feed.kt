@@ -2,7 +2,6 @@ package com.lowtide.domain
 
 import java.time.Instant
 
-/** A source the reader follows. It always belongs to a topic. */
 data class Feed(
     val id: Long,
     val name: String,

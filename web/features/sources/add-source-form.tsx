@@ -10,7 +10,7 @@ export function AddSourceForm({ topics }: { topics: Topic[] }) {
   const [topicId, setTopicId] = useState("");
   const [result, action, pending] = useActionState(async (previous: AddSourceResult | null, form: FormData) => {
     const next = await addSource(previous, form);
-    setTopicId(next.topicId); // a topic that was just created is now one of the list
+    setTopicId(next.topicId);
     return next;
   }, null);
   const hasTopics = topics.length > 0;
@@ -25,7 +25,6 @@ export function AddSourceForm({ topics }: { topics: Topic[] }) {
         {hasTopics && (
           <label className="font-medium">
             Topic
-            {/* The key makes React use the new default value after the form is cleared. */}
             <select
               key={result?.topicId}
               name="topicId"

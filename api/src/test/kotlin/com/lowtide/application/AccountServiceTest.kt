@@ -91,7 +91,7 @@ class AccountServiceTest {
         val wrongEmail = assertFailsWith<WrongCredentialsException> { service.checkCredentials("you@example.com", password) }
 
         assertEquals(wrongPassword.message, wrongEmail.message)
-        assertEquals(checks + 1, hasher.checks) // it also did the slow work, so the time is the same
+        assertEquals(checks + 1, hasher.checks)
     }
 
     @Test

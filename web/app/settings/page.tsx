@@ -28,7 +28,6 @@ export default async function SettingsPage() {
   if (loaded === null) return <ApiDown title="Your settings can't load" />;
 
   const [feeds, topics] = loaded;
-  // The welcome page takes care of the first topic and source. This is also where the last removed source leads.
   if (feeds.length === 0) redirect("/");
 
   return (

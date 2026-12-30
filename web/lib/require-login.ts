@@ -13,12 +13,7 @@ export async function isLoggedIn(): Promise<boolean> {
   }
 }
 
-/**
- * Every page that shows something private starts with this. proxy.ts only sees that there is a cookie.
- * Here the API says if it is still good. "cache" makes it one question for each request.
- */
 export const requireLogin = cache(async () => {
-  // When the API is stopped there is nothing private to show, and each page explains the problem.
   const loggedIn = await isLoggedIn().catch(() => true);
   if (!loggedIn) redirect("/login");
 });

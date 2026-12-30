@@ -15,7 +15,6 @@ data class Article(
     val read: Boolean,
 )
 
-/** An article found in a feed, before it is saved. */
 data class NewArticle(
     val title: String,
     val url: String,

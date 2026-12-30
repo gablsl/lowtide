@@ -5,7 +5,6 @@ import org.springframework.util.unit.DataSize
 import java.time.Duration
 import java.time.ZoneId
 
-/** The values under `lowtide` in application.yml. */
 @ConfigurationProperties("lowtide")
 data class LowtideProperties(
     val edition: Edition,
@@ -13,7 +12,6 @@ data class LowtideProperties(
     val fetcher: Fetcher,
     val account: Account,
 ) {
-    /** With a setup code, only who knows it can create the account. */
     data class Account(val setupCode: String)
 
     data class Edition(val size: Int, val maxAge: Duration, val timeZone: ZoneId)

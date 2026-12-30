@@ -22,8 +22,6 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.util.concurrent.ConcurrentHashMap
 
-/* Simple versions of the outside world, in memory. They make the tests fast and easy to read. */
-
 val testProperties = LowtideProperties(
     edition = LowtideProperties.Edition(size = 10, maxAge = Duration.ofDays(14), timeZone = ZoneId.of("America/Sao_Paulo")),
     ingestion = LowtideProperties.Ingestion(interval = Duration.ofHours(1), articlesPerFeed = 2),
@@ -65,7 +63,6 @@ class FakeTopicRepository : TopicRepository {
     private val withFeeds = mutableSetOf<Long>()
     private var lastId = 0L
 
-    /** Called when a feed gets this topic. */
     fun use(id: Long): Topic = saved.getValue(id).also { withFeeds += id }
 
     override fun findAll() = saved.values.sortedBy { it.name }
@@ -94,7 +91,6 @@ class FakeArticleRepository : ArticleRepository {
 
     override fun add(feedId: Long, article: NewArticle) = saved.putIfAbsent(article.url, article) == null
 
-    /** The tests put here the articles of each topic. */
     val byTopic = mutableMapOf<Long, List<Article>>()
 
     override fun setRead(id: Long, read: Boolean): Boolean {
@@ -108,7 +104,6 @@ class FakeArticleRepository : ArticleRepository {
 }
 
 class FakeEditionRepository(vararg articles: Article) : EditionRepository {
-    /** The tests add and change articles here. */
     val articles = articles.associateBy { it.id }.toMutableMap()
     private val places = mutableMapOf<Pair<LocalDate, Int>, Long>()
 
@@ -151,7 +146,6 @@ class FakeLoginRepository : LoginRepository {
     }
 }
 
-/** Fast, and counts the checks. The real one is slow on purpose. */
 class FakePasswordHasher : PasswordHasher {
     var checks = 0
 
@@ -163,7 +157,6 @@ class FakePasswordHasher : PasswordHasher {
     }
 }
 
-/** Answers with the given pages. Any other address is unavailable. */
 class FakePageFetcher(private val pages: Map<String, String>) : PageFetcher {
     override fun fetch(url: String): ByteArray =
         pages[url]?.toByteArray() ?: throw PageUnavailableException("Couldn't open $url")
@@ -182,7 +175,6 @@ fun anArticle(id: Long, feedId: Long = 1, topic: String = "Tech", publishedAt: I
     excerpt = "", imageUrl = null, publishedAt, read = false,
 )
 
-/** An RSS feed with one article for each day given. */
 fun rss(title: String, vararg days: Int): String {
     val items = days.joinToString("") { day ->
         """<item><title>Day $day</title><link>https://blog.example/$day</link>

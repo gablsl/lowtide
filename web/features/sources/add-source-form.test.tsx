@@ -55,7 +55,7 @@ test("chooses the new topic for the next source", async () => {
   type("Site or feed address", "food.example");
   type("Topic", NEW_TOPIC);
   type("Name of the new topic", "Cooking");
-  rerender(<AddSourceForm topics={[cooking, games]} />); // the page brings the new list
+  rerender(<AddSourceForm topics={[cooking, games]} />);
   fireEvent.click(screen.getByRole("button", { name: "Add source" }));
 
   expect(await screen.findByText("Now following")).toBeTruthy();

@@ -10,7 +10,6 @@ vi.mock("@/features/sources/api", () => ({ getFeeds: vi.fn() }));
 vi.mock("@/features/topics/api", () => ({ getTopics: vi.fn() }));
 vi.mock("@/features/sources/actions", () => ({ addSource: vi.fn(), checkNow: vi.fn() }));
 vi.mock("@/features/topics/actions", () => ({ addTopic: vi.fn() }));
-// The real redirect also stops the page by throwing.
 vi.mock("next/navigation", () => ({
   useRouter: vi.fn(),
   redirect: (path: string) => {

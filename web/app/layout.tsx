@@ -9,7 +9,6 @@ export const metadata: Metadata = {
   description: "Only the subjects I chose.",
 };
 
-/** The bar at the top of the phone gets the "sea" color of globals.css. */
 export const viewport: Viewport = { themeColor: "#10212a" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

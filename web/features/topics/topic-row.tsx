@@ -23,7 +23,7 @@ export function TopicRow({ topic }: { topic: Topic }) {
   }
 
   function saveName(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault(); // keeps the text in the field when the API refuses the name
+    event.preventDefault();
     const name = String(new FormData(event.currentTarget).get("name"));
     run(() => changeTopicName(topic.id, name));
   }
@@ -65,7 +65,6 @@ export function TopicRow({ topic }: { topic: Topic }) {
             <button aria-label={`Rename ${topic.name}`} onClick={() => setRenaming(true)} className={QUIET_BUTTON}>
               Rename
             </button>
-            {/* No confirmation: only a topic without sources can be deleted, so nothing is lost. */}
             <button
               disabled={pending}
               aria-label={`Delete ${topic.name}`}

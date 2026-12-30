@@ -27,7 +27,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** The whole API with a real PostgreSQL, for what the fakes can't show: the security rules and the SQL. Needs Docker. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class ApiWithDatabaseTest(
     @Autowired private val jdbc: JdbcClient,

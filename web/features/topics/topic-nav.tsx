@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { type Topic, topicPath } from "@/lib/topic";
 
-/** Goes between today's edition and the page of each topic. `current` is a slug, null on the home page, or missing on a page that isn't in the menu. */
 export function TopicNav({ topics, current }: { topics: Topic[]; current?: string | null }) {
   const links = [
     { slug: null, name: "Today", href: "/" },
