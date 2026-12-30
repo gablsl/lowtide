@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Message } from "@/components/message";
+import { ApiDown } from "@/components/api-down";
+import { QuietPage } from "@/components/quiet-page";
 import { SettingsLink } from "@/components/settings-link";
 import { SiteHeader } from "@/components/site-header";
 import { Welcome } from "@/components/welcome";
@@ -11,33 +12,55 @@ import { getFeeds } from "@/features/sources/api";
 import { AddTopicForm } from "@/features/topics/add-topic-form";
 import { getTopics } from "@/features/topics/api";
 import { TopicNav } from "@/features/topics/topic-nav";
+import { MAIN_BUTTON } from "@/lib/button";
 import { SITE_NAME } from "@/lib/site";
 
 export const dynamic = "force-dynamic"; // always read the newest articles
 
 export default async function HomePage() {
-  const [articles, feeds, topics] = await Promise.all([getEdition(), getFeeds(), getTopics()]).catch((error) => {
+  const loaded = await Promise.all([getEdition(), getFeeds(), getTopics()]).catch((error) => {
     console.error("Could not load the home page", error);
-    return [null, null, null];
+    return null;
   });
-  const hasNoSources = feeds?.length === 0;
+
+  if (loaded === null) return <ApiDown title="Today's articles can't load" />;
+
+  const [articles, feeds, topics] = loaded;
+  const hasNoSources = feeds.length === 0;
+  if (articles.length === 0 && !hasNoSources) {
+    return (
+      <QuietPage
+        title="No articles yet"
+        scene="calm"
+        nav={<TopicNav topics={topics} current={null} />}
+        action={
+          <Link href="/settings" className={MAIN_BUTTON}>
+            Check your sources
+          </Link>
+        }
+      >
+        This page shows articles from the last 14 days, and looks for new ones every hour. Older ones are in the topics
+        above.
+      </QuietPage>
+    );
+  }
 
   return (
     <>
       <SiteHeader>
         <SettingsLink />
       </SiteHeader>
-      {topics && !hasNoSources && <TopicNav topics={topics} current={null} />}
+      {!hasNoSources && <TopicNav topics={topics} current={null} />}
 
       <main className="mx-auto max-w-6xl px-5 pt-2 md:px-8 md:pt-6">
         {hasNoSources ? (
-          topics?.length === 0 ? (
+          topics.length === 0 ? (
             <Welcome step="topic">
               <AddTopicForm />
             </Welcome>
           ) : (
             <Welcome step="source">
-              <AddSourceForm topics={topics ?? []} />
+              <AddSourceForm topics={topics} />
             </Welcome>
           )
         ) : (
@@ -45,25 +68,10 @@ export default async function HomePage() {
           <h1 className="sr-only">{SITE_NAME}, today&apos;s articles</h1>
         )}
 
-        {articles === null && (
-          <Message title="The API isn't answering">
-            It can take a few seconds to start. Wait a moment and reload the page.
-          </Message>
-        )}
-        {articles?.length === 0 && !hasNoSources && (
-          <Message title="No articles yet">
-            Today&apos;s page only shows articles from the last 14 days. If you just started the project, they are on the
-            way: reload in a few seconds. If not, look at your topics above, or check your sources in{" "}
-            <Link href="/settings" className="text-sand underline underline-offset-4">
-              Settings
-            </Link>
-            .
-          </Message>
-        )}
-        {articles && <Edition articles={articles} />}
+        <Edition articles={articles} />
       </main>
 
-      {articles && articles.length > 0 && <Shore />}
+      {articles.length > 0 && <Shore />}
     </>
   );
 }

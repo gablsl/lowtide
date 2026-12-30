@@ -5,6 +5,8 @@ import { getFeeds } from "@/features/sources/api";
 import { getTopics } from "@/features/topics/api";
 import HomePage from "./page";
 
+// Only a real Next.js page has a router.
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("@/features/edition/api", () => ({ getEdition: vi.fn() }));
 vi.mock("@/features/sources/api", () => ({ getFeeds: vi.fn() }));
 vi.mock("@/features/topics/api", () => ({ getTopics: vi.fn() }));
@@ -69,6 +71,7 @@ test("doesn't show the welcome when the API isn't answering", async () => {
   vi.mocked(getTopics).mockResolvedValue([topic]);
   render(await HomePage());
 
-  expect(screen.getByText("The API isn't answering")).toBeTruthy();
+  expect(screen.getByText("Today's articles can't load")).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
   expect(screen.queryByText("Welcome to Lowtide")).toBeNull();
 });
