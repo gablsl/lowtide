@@ -10,6 +10,7 @@ import com.lowtide.application.reader.FeedReader
 import com.lowtide.application.reader.PageParser
 import com.lowtide.domain.FeedAlreadyExistsException
 import com.lowtide.domain.FeedNotFoundException
+import com.lowtide.domain.InvalidTopicNameException
 import com.lowtide.domain.PageUnavailableException
 import com.lowtide.domain.TopicNotFoundException
 import com.lowtide.domain.UnreadableFeedException
@@ -66,6 +67,40 @@ class FeedServiceTest {
         assertFailsWith<TopicNotFoundException> {
             service.update(service.follow("blog.example", tech.id).id, topicId = 99)
         }
+    }
+
+    @Test
+    fun `creates the topic together with its first source`() {
+        val feed = service.followInNewTopic("blog.example", " Games ")
+
+        assertEquals("Games", feed.topic.name)
+        assertEquals(listOf("Games", "Tech"), topics.findAll().map { it.name })
+        assertTrue(articles.exists("https://blog.example/1"))
+    }
+
+    @Test
+    fun `uses the topic that already has this name`() {
+        assertEquals(tech, service.followInNewTopic("blog.example", "tech").topic)
+        assertEquals(listOf(tech), topics.findAll())
+    }
+
+    @Test
+    fun `leaves no empty topic behind when the source can't be followed`() {
+        assertFailsWith<PageUnavailableException> { service.followInNewTopic("offline.example", "Games") }
+        assertFailsWith<InvalidTopicNameException> { service.followInNewTopic("blog.example", "!!!") }
+        service.follow("blog.example", tech.id)
+        assertFailsWith<FeedAlreadyExistsException> { service.followInNewTopic("blog.example", "Games") }
+
+        assertEquals(listOf(tech), topics.findAll())
+    }
+
+    @Test
+    fun `keeps a topic that existed when the source is repeated`() {
+        val games = topics.add("Games", "games")!!
+        service.follow("blog.example", tech.id)
+
+        assertFailsWith<FeedAlreadyExistsException> { service.followInNewTopic("blog.example", "Games") }
+        assertEquals(games, topics.findById(games.id))
     }
 
     @Test

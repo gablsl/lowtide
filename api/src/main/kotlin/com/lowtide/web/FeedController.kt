@@ -26,7 +26,10 @@ class FeedController(private val feeds: FeedService, private val ingestion: Inge
 
     @PostMapping
     fun follow(@Valid @RequestBody request: FollowFeedRequest): ResponseEntity<FeedResponse> {
-        val feed = feeds.follow(request.url, request.topicId)
+        val feed = when (request.topicId) {
+            null -> feeds.followInNewTopic(request.url, request.newTopic.orEmpty())
+            else -> feeds.follow(request.url, request.topicId)
+        }
         return ResponseEntity.created(URI.create("/api/v1/feeds/${feed.id}")).body(feed.toResponse())
     }
 

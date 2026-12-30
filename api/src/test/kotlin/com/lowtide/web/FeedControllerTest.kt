@@ -42,10 +42,10 @@ class FeedControllerTest {
         .setControllerAdvice(ApiExceptionHandler())
         .build()
 
-    private fun follow(url: String, topicId: String = "1") = mvc.perform(
+    private fun follow(url: String, topic: String = """"topicId": 1""") = mvc.perform(
         post("/api/v1/feeds")
             .contentType(MediaType.APPLICATION_JSON)
-            .content("""{"url": "$url", "topicId": $topicId}"""),
+            .content("""{"url": "$url", $topic}"""),
     )
 
     @Test
@@ -67,9 +67,17 @@ class FeedControllerTest {
     }
 
     @Test
-    fun `answers 400 without a topic and 404 for one that doesn't exist`() {
-        follow("https://new.example/feed", topicId = "null").andExpect(status().isBadRequest)
-        follow("https://new.example/feed", topicId = "99").andExpect(status().isNotFound)
+    fun `answers 201 with the new topic`() {
+        follow("https://new.example/feed", """"newTopic": "Cooking"""")
+            .andExpect(status().isCreated)
+            .andExpect(jsonPath("$.topic.name").value("Cooking"))
+    }
+
+    @Test
+    fun `answers 400 without exactly one topic and 404 for one that doesn't exist`() {
+        val wrong = listOf(""""topicId": null""", """"topicId": 1, "newTopic": "Cooking"""", """"newTopic": " """")
+        wrong.forEach { follow("https://new.example/feed", it).andExpect(status().isBadRequest) }
+        follow("https://new.example/feed", """"topicId": 99""").andExpect(status().isNotFound)
     }
 
     @Test

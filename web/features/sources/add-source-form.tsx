@@ -1,12 +1,19 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { FIELD } from "@/lib/field";
 import type { Topic } from "@/lib/topic";
 import { addSource } from "./actions";
+import { type AddSourceResult, NEW_TOPIC } from "./types";
 
 export function AddSourceForm({ topics }: { topics: Topic[] }) {
-  const [result, action, pending] = useActionState(addSource, null);
+  const [topicId, setTopicId] = useState("");
+  const [result, action, pending] = useActionState(async (previous: AddSourceResult | null, form: FormData) => {
+    const next = await addSource(previous, form);
+    setTopicId(next.topicId); // a topic that was just created is now one of the list
+    return next;
+  }, null);
+  const hasTopics = topics.length > 0;
 
   return (
     <form action={action}>
@@ -15,20 +22,36 @@ export function AddSourceForm({ topics }: { topics: Topic[] }) {
           Site or feed address
           <input name="url" defaultValue={result?.url} required inputMode="url" autoComplete="off" placeholder="github.blog" className={`mt-2 ${FIELD}`} />
         </label>
-        <label className="font-medium">
-          Topic
-          {/* The key makes React use the new default value after the form is cleared. */}
-          <select key={result?.topicId} name="topicId" defaultValue={result?.topicId ?? ""} required className={`mt-2 ${FIELD}`}>
-            <option value="" disabled>
-              Choose a topic
-            </option>
-            {topics.map((topic) => (
-              <option key={topic.id} value={topic.id}>
-                {topic.name}
+        {hasTopics && (
+          <label className="font-medium">
+            Topic
+            {/* The key makes React use the new default value after the form is cleared. */}
+            <select
+              key={result?.topicId}
+              name="topicId"
+              defaultValue={result?.topicId ?? ""}
+              onChange={(event) => setTopicId(event.target.value)}
+              required
+              className={`mt-2 ${FIELD}`}
+            >
+              <option value="" disabled>
+                Choose a topic
               </option>
-            ))}
-          </select>
-        </label>
+              {topics.map((topic) => (
+                <option key={topic.id} value={topic.id}>
+                  {topic.name}
+                </option>
+              ))}
+              <option value={NEW_TOPIC}>New topic…</option>
+            </select>
+          </label>
+        )}
+        {(!hasTopics || topicId === NEW_TOPIC) && (
+          <label className={`font-medium ${hasTopics ? "sm:col-span-2" : ""}`}>
+            {hasTopics ? "Name of the new topic" : "Topic"}
+            <input name="newTopic" defaultValue={result?.newTopic} required maxLength={60} autoComplete="off" placeholder="Games" className={`mt-2 ${FIELD}`} />
+          </label>
+        )}
       </div>
       <div className="mt-5 flex flex-wrap items-center gap-4">
         <button

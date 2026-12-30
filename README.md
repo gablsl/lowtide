@@ -25,7 +25,7 @@ You need [Docker](https://docs.docker.com/get-docker/).
 docker compose up --build
 ```
 
-Open http://localhost:3000. The first build takes a few minutes. First, create your account: there is only one, so nobody else can sign up after you. Then a welcome screen helps you create your first topic and add a source to it. Its articles appear as soon as you add it. When today's edition is already full, a new source waits until tomorrow on the home page, but its articles are already in the page of its topic.
+Open http://localhost:3000. The first build takes a few minutes. First, create your account: there is only one, so nobody else can sign up after you. Then a welcome screen asks for your first site and a topic for it. Its articles appear as soon as you add it. When today's edition is already full, a new source waits until tomorrow on the home page, but its articles are already in the page of its topic.
 
 | Command | What it does |
 |---|---|
@@ -92,7 +92,7 @@ web/proxy.ts     runs before every page, and sends whoever has no login to /logi
 |---|---|---|
 | `GET /api/v1/edition` | Today's articles | 200 |
 | `GET /api/v1/feeds` | Lists the sources | 200 |
-| `POST /api/v1/feeds` | Follows a source, in a topic that exists: `{"url": "github.blog", "topicId": 1}` | 201, 400, 404, 409, 422 |
+| `POST /api/v1/feeds` | Follows a source, in a topic that exists: `{"url": "github.blog", "topicId": 1}`, or in a new one: `{"url": "github.blog", "newTopic": "Games"}` | 201, 400, 404, 409, 422 |
 | `PATCH /api/v1/feeds/{id}` | Pauses, resumes or changes the topic: `{"enabled": false}`, `{"topicId": 2}` | 200, 400, 404 |
 | `DELETE /api/v1/feeds/{id}` | Removes the source and its articles | 204, 404 |
 | `POST /api/v1/feeds/refresh` | Checks every active source now | 200 |
