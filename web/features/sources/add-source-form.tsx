@@ -1,5 +1,6 @@
 "use client";
 
+import { LoaderCircle } from "lucide-react";
 import { useActionState, useState } from "react";
 import { FIELD } from "@/lib/field";
 import type { Topic } from "@/lib/topic";
@@ -55,9 +56,11 @@ export function AddSourceForm({ topics }: { topics: Topic[] }) {
       <div className="mt-5 flex flex-wrap items-center gap-4">
         <button
           disabled={pending}
-          className="rounded-lg bg-sand px-5 py-3 font-semibold text-sea transition-colors hover:bg-[#e8d0a8] disabled:opacity-60"
+          aria-label="Add source"
+          className="relative rounded-lg bg-sand px-5 py-3 font-semibold text-sea transition-colors hover:bg-[#e8d0a8] disabled:opacity-60"
         >
-          Add source
+          <span className={pending ? "invisible" : ""}>Add source</span>
+          {pending && <LoaderCircle aria-hidden className="absolute inset-0 m-auto size-5 motion-safe:animate-spin" />}
         </button>
         <p role="status" className={`${result?.ok === false ? "text-coral" : "text-mist"}`}>
           {pending ? "Looking for the feed…" : result?.message}
