@@ -1,11 +1,16 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { ApiError, api } from "./api-client";
+import { LOGIN_COOKIE } from "./login-cookie";
+
+const saved = new Map<string, { value: string }>();
+vi.mock("next/headers", () => ({ cookies: async () => saved }));
 
 function answer(status: number, body: object | null) {
   vi.stubGlobal("fetch", vi.fn(async () => new Response(body && JSON.stringify(body), { status })));
 }
 afterEach(() => {
   vi.unstubAllGlobals();
+  saved.clear();
 });
 
 test("returns the content of the answer", async () => {
@@ -30,4 +35,14 @@ test("doesn't show the details of an internal error", async () => {
   answer(500, { detail: "secret" });
 
   await expect(api("/feeds")).rejects.not.toBeInstanceOf(ApiError);
+});
+
+test("sends the login of the browser to the API", async () => {
+  answer(204, null);
+  await api("/session");
+  saved.set(LOGIN_COOKIE, { value: "secret-token" });
+  await api("/session");
+
+  const headers = vi.mocked(fetch).mock.calls.map(([, options]) => options?.headers);
+  expect(headers).toEqual([{}, { "X-Auth-Token": "secret-token" }]);
 });

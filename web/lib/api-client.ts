@@ -1,4 +1,6 @@
 import "server-only";
+import { cookies } from "next/headers";
+import { LOGIN_COOKIE } from "./login-cookie";
 
 /** An error that the API explained. Its message can be shown on the page. */
 export class ApiError extends Error {
@@ -17,11 +19,13 @@ const TIMEOUT = 60_000; // adding or checking sources waits for other sites
 type Options = { method?: "GET" | "POST" | "PATCH" | "DELETE"; body?: object };
 
 export async function api<T>(path: string, { method = "GET", body }: Options = {}): Promise<T> {
+  // The API never sees the browser, so the login goes from the cookie to this header.
+  const token = (await cookies()).get(LOGIN_COOKIE)?.value;
   const response = await fetch(`${API_URL}/api/v1${path}`, {
     method,
     cache: "no-store",
     signal: AbortSignal.timeout(TIMEOUT),
-    headers: body && { "Content-Type": "application/json" },
+    headers: { ...(token && { "X-Auth-Token": token }), ...(body && { "Content-Type": "application/json" }) },
     body: body && JSON.stringify(body),
   });
   if (!response.ok) throw await toError(response);

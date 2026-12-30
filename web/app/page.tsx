@@ -4,6 +4,7 @@ import { QuietPage } from "@/components/quiet-page";
 import { SettingsLink } from "@/components/settings-link";
 import { SiteHeader } from "@/components/site-header";
 import { Welcome } from "@/components/welcome";
+import { LogOutButton } from "@/features/account/log-out-button";
 import { getEdition } from "@/features/edition/api";
 import { Edition } from "@/features/edition/edition";
 import { Shore } from "@/features/edition/shore";
@@ -13,11 +14,13 @@ import { AddTopicForm } from "@/features/topics/add-topic-form";
 import { getTopics } from "@/features/topics/api";
 import { TopicNav } from "@/features/topics/topic-nav";
 import { MAIN_BUTTON } from "@/lib/button";
+import { requireLogin } from "@/lib/require-login";
 import { SITE_NAME } from "@/lib/site";
 
 export const dynamic = "force-dynamic"; // always read the newest articles
 
 export default async function HomePage() {
+  await requireLogin();
   const loaded = await Promise.all([getEdition(), getFeeds(), getTopics()]).catch((error) => {
     console.error("Could not load the home page", error);
     return null;
@@ -48,7 +51,7 @@ export default async function HomePage() {
   return (
     <>
       {/* No Settings on the welcome page: the first steps are the only thing to do there. */}
-      <SiteHeader>{!hasNoSources && <SettingsLink />}</SiteHeader>
+      <SiteHeader>{hasNoSources ? <LogOutButton /> : <SettingsLink />}</SiteHeader>
       {!hasNoSources && <TopicNav topics={topics} current={null} />}
 
       <main className="mx-auto max-w-6xl px-5 pt-2 md:px-8 md:pt-6">

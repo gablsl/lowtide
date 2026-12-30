@@ -10,15 +10,17 @@ type Props = {
   /** What to do next: one link or button. */
   action: React.ReactNode;
   children: React.ReactNode;
+  /** False for someone who didn't log in, so the page has no link to Settings. */
+  isPrivate?: boolean;
 };
 
 /** A whole page for when there is nothing to show: it says what happened and what to do. */
-export function QuietPage({ title, scene, nav, action, children }: Props) {
+export function QuietPage({ title, scene, nav, action, children, isPrivate = true }: Props) {
   return (
     <div className="flex min-h-dvh flex-col">
       <div>
         <SiteHeader>
-          <SettingsLink />
+          {isPrivate && <SettingsLink />}
         </SiteHeader>
         {nav}
         <main className="mx-auto max-w-6xl px-5 pt-8 pb-12 md:px-8 md:pt-12">
