@@ -10,6 +10,9 @@ const config: NextConfig = {
         { key: "X-Content-Type-Options", value: "nosniff" },
         { key: "X-Frame-Options", value: "DENY" }, // other sites can't show this page inside theirs
         { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        // The site is private, so search engines shouldn't list it. Don't block them in a robots.txt too:
+        // then they could never read this. It is only a request, and the login is what protects the page.
+        { key: "X-Robots-Tag", value: "noindex, nofollow" },
       ],
     },
   ],

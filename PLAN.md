@@ -36,6 +36,7 @@ When deciding about a feature, ask: **does this make the page calmer, or more us
 | Covers come from the article page | The images inside feeds are often missing, small, or a chart. |
 | Plain SQL with `JdbcClient`, not JPA | There are two tables. The SQL is short, and it's good to see it. |
 | No Redis and no Kafka | One user and a few feeds don't need them. |
+| Private, so no sitemap and no SEO | Only I read it, behind a login. Search engines are asked not to list it. |
 | Only runs on my computer for now | It needs a login before it goes to the VPS. See [SECURITY.md](SECURITY.md). |
 
 ## Next
@@ -54,6 +55,8 @@ Use version 0.1 for a week first. Then choose **one** item, starting with what b
 - [x] Database migrations (Flyway)
 - [x] Protection against private addresses and very big downloads
 - [x] Health checks, and automatic tests on GitHub
+- [x] Not listed by search engines, and pages for errors
+- [x] Can be installed on a phone (it needs HTTPS)
 - [ ] **Repository tests with Testcontainers:** the SQL is the part without automatic tests.
 - [ ] **Login** with Spring Security
 - [ ] **Favorites**, after the login: articles that are never deleted. Today, removing a source deletes its articles, so favorites must survive that.

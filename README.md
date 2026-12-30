@@ -33,6 +33,8 @@ Open http://localhost:3000. The first build takes a few minutes. Then a welcome 
 | `docker compose down` | Stops everything and keeps your data |
 | `docker compose down -v` | Stops everything and **deletes your sources and articles** |
 
+**On a phone:** once the site has HTTPS, open it and choose "Add to Home Screen" (iPhone) or "Install app" (Android). It then opens like an app, but it still needs internet.
+
 If a port is already in use, change the middle number in `docker-compose.yml`, for example `127.0.0.1:3001:3000`.
 
 ## How it works

@@ -1,24 +1,26 @@
 import Link from "next/link";
-import { Message } from "@/components/message";
-import { SettingsLink } from "@/components/settings-link";
-import { SiteHeader } from "@/components/site-header";
+import { QuietPage } from "@/components/quiet-page";
+import { getTopics } from "@/features/topics/api";
+import { TopicNav } from "@/features/topics/topic-nav";
+import { MAIN_BUTTON } from "@/lib/button";
 
-/** Renaming a topic changes its address, so an old bookmark can end here. */
-export default function TopicNotFound() {
+/** Renaming a topic changes its address, so an old bookmark can end here. The menu shows the new names. */
+export default async function TopicNotFound() {
+  const topics = await getTopics().catch(() => []);
+
   return (
-    <>
-      <SiteHeader>
-        <SettingsLink />
-      </SiteHeader>
-      <main className="mx-auto max-w-6xl px-5 md:px-8">
-        <Message title="This topic doesn't exist">
-          It may have a new name. Go to{" "}
-          <Link href="/" className="text-sand underline underline-offset-4">
-            today&apos;s articles
-          </Link>{" "}
-          to see your topics.
-        </Message>
-      </main>
-    </>
+    <QuietPage
+      title="This topic doesn't exist"
+      scene="ashore"
+      nav={topics.length > 0 && <TopicNav topics={topics} />}
+      action={
+        <Link href="/" className={MAIN_BUTTON}>
+          Go to today&apos;s articles
+        </Link>
+      }
+    >
+      It was deleted, or it has a new name.
+      {topics.length > 0 && " All your topics are in the menu above."}
+    </QuietPage>
   );
 }

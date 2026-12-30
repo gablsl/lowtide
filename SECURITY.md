@@ -14,6 +14,7 @@ Lowtide runs **on your own computer, for one person**. The plan is to host it on
 | Someone uses the API to reach private machines (SSRF) | `PublicAddressPolicy` only allows public addresses, and it also checks every redirect |
 | A very big or very slow page | Downloads stop at 5 MB or when they take too long to answer |
 | Another site shows this page inside its own (clickjacking) | The page sends `X-Frame-Options: DENY` |
+| The page appears on Google | Every answer asks search engines not to list it (`X-Robots-Tag`). This is only a request, and doesn't replace a login |
 | Errors show internal details | The API explains only the errors it expects |
 | A problem inside a container | The API and the page don't run as root |
 
@@ -28,12 +29,14 @@ These are acceptable on your own computer, but not on a server:
 
 ## Before putting it online
 
-- [ ] Add a login (Spring Security)
+- [ ] Add a login (Spring Security). Leave `/manifest.webmanifest` and the icons open, because the phone asks for them without the login
 - [ ] Copy `.env.example` to `.env` and choose a strong `DB_PASSWORD`
 - [ ] Put Caddy or Nginx in front, with HTTPS, and send it only to the page (port 3000)
+- [ ] When HTTPS works, send `Strict-Transport-Security`, so the browser never uses plain HTTP
+- [ ] Add a `Content-Security-Policy`, to limit where scripts can come from. Test the covers, because they come from any site
 - [ ] Keep the three ports on `127.0.0.1`, and open only 80, 443 and SSH in the firewall
 - [ ] Limit how often someone can add a source or press "Check now"
-- [ ] Schedule backups with `pg_dump`
+- [ ] Schedule backups with `pg_dump`, keep them outside the server, and restore one to be sure they work
 
 ## Dependencies
 
