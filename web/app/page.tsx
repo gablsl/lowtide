@@ -54,7 +54,7 @@ export default async function HomePage() {
       <main className="mx-auto max-w-6xl px-5 pt-2 md:px-8 md:pt-6">
         {hasNoSources ? (
           <Welcome>
-            <AddSourceForm topics={topics} />
+            <AddSourceForm topics={topics} canCreateTopic />
           </Welcome>
         ) : (
           <h1 className="sr-only">{SITE_NAME}, today&apos;s articles</h1>

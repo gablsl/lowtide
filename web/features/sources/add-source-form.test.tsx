@@ -19,8 +19,8 @@ test("asks for the name of the topic when there is none", () => {
   expect(screen.queryByRole("combobox")).toBeNull();
 });
 
-test("can create a topic when there are others", () => {
-  render(<AddSourceForm topics={[games]} />);
+test("can create a topic when the page allows it", () => {
+  render(<AddSourceForm topics={[games]} canCreateTopic />);
   expect(screen.queryByLabelText("Name of the new topic")).toBeNull();
 
   type("Topic", NEW_TOPIC);
@@ -37,7 +37,7 @@ test("keeps everything after an error", async () => {
     topicId: NEW_TOPIC,
     newTopic: "Cooking",
   });
-  render(<AddSourceForm topics={[games]} />);
+  render(<AddSourceForm topics={[games]} canCreateTopic />);
   type("Site or feed address", "food.example");
   type("Topic", NEW_TOPIC);
   type("Name of the new topic", "Cooking");
@@ -72,11 +72,11 @@ test("shows a loading icon instead of the text while it adds the source", async 
 
 test("chooses the new topic for the next source", async () => {
   vi.mocked(addSource).mockResolvedValue({ ok: true, message: "Now following", url: "", topicId: "2", newTopic: "" });
-  const { rerender } = render(<AddSourceForm topics={[games]} />);
+  const { rerender } = render(<AddSourceForm topics={[games]} canCreateTopic />);
   type("Site or feed address", "food.example");
   type("Topic", NEW_TOPIC);
   type("Name of the new topic", "Cooking");
-  rerender(<AddSourceForm topics={[cooking, games]} />);
+  rerender(<AddSourceForm topics={[cooking, games]} canCreateTopic />);
   fireEvent.click(screen.getByRole("button", { name: "Add source" }));
 
   expect(await screen.findByText("Now following")).toBeTruthy();
