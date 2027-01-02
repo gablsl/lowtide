@@ -39,6 +39,7 @@ test("asks for a site and its topic when there is nothing yet", async () => {
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Welcome to Lowtide");
   expect(screen.getByLabelText("Site or feed address")).toBeTruthy();
   expect(screen.getByLabelText("Topic")).toBeTruthy();
+  expect(screen.getByRole("link", { name: "Favorites" })).toBeTruthy();
   expect(screen.queryByRole("link", { name: "Settings" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Log out" })).toBeNull();
   expect(screen.queryByText("No articles yet")).toBeNull();

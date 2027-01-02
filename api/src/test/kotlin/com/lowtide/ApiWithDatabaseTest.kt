@@ -168,4 +168,85 @@ class ApiWithDatabaseTest(
             assertEquals(setOf("new", "game", "other"), urls.toSet(), path)
         }
     }
+
+    private fun follow(name: String, topicId: Long) =
+        feeds.add(NewFeed(name, topicId, "https://${name.lowercase()}.example/feed"))!!
+
+    private fun addArticle(feedId: Long, name: String) =
+        articles.add(feedId, NewArticle("Title $name", "https://example.com/$name", "", null, Instant.now()))
+
+    private fun idOf(name: String): Long =
+        jdbc.sql("select id from articles where url = :url").param("url", "https://example.com/$name")
+            .query(Long::class.java).single()
+
+    private fun savedArticles(): Set<String> =
+        jdbc.sql("select url from articles")
+            .query { row, _ -> row.getString("url").substringAfterLast("/") }.set()
+
+    private fun setFavorite(id: Long, favorite: Boolean, token: String) =
+        assertEquals(204, send("PATCH", "/api/v1/articles/$id", """{"favorite": $favorite}""", token).statusCode())
+
+    @Test
+    fun `a favorite stays when its source is removed, and goes when it isn't a favorite any more`() {
+        val token = signUp()
+        val feed = follow("Blog", topics.add("Games", "games")!!.id)
+        addArticle(feed.id, "favorite")
+        addArticle(feed.id, "other")
+        val id = idOf("favorite")
+        setFavorite(id, true, token)
+        assertTrue("/favorite" in send("GET", "/api/v1/edition", token = token).body())
+
+        assertEquals(204, send("DELETE", "/api/v1/feeds/${feed.id}", token = token).statusCode())
+
+        assertEquals(setOf("favorite"), savedArticles())
+        val saved = articles.findFavorites(0, 10).single()
+        assertEquals(listOf(id, null, "Blog", "Games"), listOf(saved.id, saved.feedId, saved.source, saved.topic))
+        assertEquals(0, jdbc.sql("select count(*) from edition_articles").query(Int::class.java).single())
+        assertEquals(204, send("PATCH", "/api/v1/articles/$id", """{"read": true}""", token).statusCode())
+
+        setFavorite(id, false, token)
+        assertEquals(emptySet(), savedArticles())
+    }
+
+    @Test
+    fun `an article with a source stays when it isn't a favorite any more`() {
+        val token = signUp()
+        val feed = follow("Blog", topics.add("Games", "games")!!.id)
+        addArticle(feed.id, "article")
+        setFavorite(idOf("article"), true, token)
+        setFavorite(idOf("article"), false, token)
+
+        assertEquals(setOf("article"), savedArticles())
+        assertEquals(emptyList(), articles.findFavorites(0, 10))
+    }
+
+    @Test
+    fun `following a source again brings its favorites back to it`() {
+        val topic = topics.add("Games", "games")!!
+        val old = follow("Blog", topic.id)
+        addArticle(old.id, "article")
+        val id = idOf("article")
+        articles.setFavorite(id, true)
+        feeds.delete(old.id)
+        val new = follow("Blog", topic.id)
+
+        assertFalse(articles.exists("https://example.com/article"))
+        assertTrue(addArticle(new.id, "article"))
+        assertFalse(addArticle(new.id, "article"))
+
+        val saved = articles.findByTopic(topic.id, 0, 10).single()
+        assertEquals(listOf(id, new.id, true), listOf(saved.id, saved.feedId, saved.favorite))
+    }
+
+    @Test
+    fun `the favorites of a paused source still appear, with the newest favorite first`() {
+        val feed = follow("Blog", topics.add("Games", "games")!!.id)
+        addArticle(feed.id, "first")
+        addArticle(feed.id, "second")
+        articles.setFavorite(idOf("second"), true)
+        articles.setFavorite(idOf("first"), true)
+        feeds.setEnabled(feed.id, false)
+
+        assertEquals(listOf("Title first", "Title second"), articles.findFavorites(0, 10).map { it.title })
+    }
 }

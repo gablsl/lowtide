@@ -55,7 +55,7 @@ export function SourceRow({ feed, topics, checked }: { feed: Feed; topics: Topic
             onClick={() => run(() => removeSource(feed.id))}
             className="rounded-lg bg-coral/15 px-3.5 py-2 text-coral transition-colors hover:bg-coral/25"
           >
-            Remove source and its articles
+            Remove source, keep favorites
           </button>
           <button onClick={() => setConfirming(false)} className="rounded-lg px-3 py-2 text-mist transition-colors hover:bg-shallow hover:text-foam">
             Keep

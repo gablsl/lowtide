@@ -8,4 +8,5 @@ export type Article = {
   imageUrl: string | null;
   publishedAt: string;
   read: boolean;
+  favorite: boolean;
 };

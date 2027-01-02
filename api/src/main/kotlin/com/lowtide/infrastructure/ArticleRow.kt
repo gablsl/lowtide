@@ -6,7 +6,7 @@ import java.time.OffsetDateTime
 
 internal fun ResultSet.toArticle() = Article(
     id = getLong("id"),
-    feedId = getLong("feed_id"),
+    feedId = getObject("feed_id") as Long?,
     source = getString("source"),
     topic = getString("topic"),
     title = getString("title"),
@@ -15,4 +15,5 @@ internal fun ResultSet.toArticle() = Article(
     imageUrl = getString("image_url"),
     publishedAt = getObject("published_at", OffsetDateTime::class.java).toInstant(),
     read = getObject("read_at") != null,
+    favorite = getObject("favorited_at") != null,
 )

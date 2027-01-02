@@ -28,7 +28,9 @@ When deciding about a feature, ask: **does this make the page calmer, or more us
 | Each topic has a page with all its articles | The daily edition stays short, and nothing important is hidden. |
 | When a source repeats a title, only the newest article appears | Steam calls almost every article "Team Fortress 2 Update Released", and a page of equal cards is no use. The others stay in the database. |
 | A read article stays in today's edition, dimmed | If another one took its place, the page would never end. |
-| A topic with sources can't be deleted | Removing a source deletes its articles, so deleting a topic could lose a lot by accident. |
+| A favorite stays in the `articles` table, and keeps the names of its source and topic when the source is removed | A separate table would repeat every column and give the same article two ids. |
+| A favorite without a source is deleted when it stops being a favorite | Nothing else shows it, so it would stay in the database forever. |
+| A topic with sources can't be deleted | Removing a source deletes its articles, except the favorites, so deleting a topic could lose a lot by accident. |
 | Sources are in the database, not in a config file | They can be changed in Settings without a restart. |
 | No default sources, and a welcome screen instead | The page should only show what I chose, from the first day. |
 | Four layers with interfaces for the outside world | The project will grow and go to a server. The rules can be tested without a database, and a piece can change without touching the others. |
@@ -62,7 +64,7 @@ Use version 0.1 for a week first. Then choose **one** item, starting with what b
 - [x] Can be installed on a phone (it needs HTTPS)
 - [x] Login with Spring Security, for one account
 - [ ] **More SQL tests:** `ApiWithDatabaseTest` uses a real PostgreSQL, but only covers the login and the repeated titles.
-- [ ] **Favorites:** articles that are never deleted. Today, removing a source deletes its articles, so favorites must survive that.
+- [x] Favorites, which are never deleted, even when their source is removed
 - [ ] **HTTPS** with Caddy or Nginx in front of the page
 - [ ] **Backups** of the database
 

@@ -1,5 +1,5 @@
+import { HeaderLinks } from "./header-links";
 import { type Scene, SeaScene } from "./sea-scene";
-import { SettingsLink } from "./settings-link";
 import { SiteHeader } from "./site-header";
 
 type Props = {
@@ -16,7 +16,7 @@ export function QuietPage({ title, scene, nav, action, children, isPrivate = tru
     <div className="flex min-h-dvh flex-col">
       <div>
         <SiteHeader>
-          {isPrivate && <SettingsLink />}
+          {isPrivate && <HeaderLinks />}
         </SiteHeader>
         {nav}
         <main className="mx-auto max-w-6xl px-5 pt-8 pb-12 md:px-8 md:pt-12">

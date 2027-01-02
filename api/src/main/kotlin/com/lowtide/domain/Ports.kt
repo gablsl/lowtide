@@ -42,6 +42,10 @@ interface ArticleRepository {
 
     fun setRead(id: Long, read: Boolean): Boolean
 
+    fun setFavorite(id: Long, favorite: Boolean): Boolean
+
+    fun findFavorites(skip: Long, limit: Int): List<Article>
+
     fun findByTopic(topicId: Long, skip: Long, limit: Int): List<Article>
 }
 
