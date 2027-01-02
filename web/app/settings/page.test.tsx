@@ -64,6 +64,13 @@ test("Sources shows the sources and the button to check them", async () => {
   expect(screen.getByRole("button", { name: "Check now" })).toBeTruthy();
 });
 
+test("Sources only offers the topics that exist", async () => {
+  render(await SourceSettingsPage());
+
+  expect(screen.getAllByRole("option", { name: "Games" }).length).toBeGreaterThan(0);
+  expect(screen.queryByRole("option", { name: "New topic…" })).toBeNull();
+});
+
 test("Topics shows the topics", async () => {
   render(await TopicSettingsPage());
 

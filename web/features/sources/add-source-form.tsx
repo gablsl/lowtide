@@ -7,7 +7,9 @@ import type { Topic } from "@/lib/topic";
 import { addSource } from "./actions";
 import { type AddSourceResult, NEW_TOPIC } from "./types";
 
-export function AddSourceForm({ topics }: { topics: Topic[] }) {
+type Props = { topics: Topic[]; canCreateTopic?: boolean };
+
+export function AddSourceForm({ topics, canCreateTopic = false }: Props) {
   const [topicId, setTopicId] = useState("");
   const [result, action, pending] = useActionState(async (previous: AddSourceResult | null, form: FormData) => {
     const next = await addSource(previous, form);
@@ -42,7 +44,7 @@ export function AddSourceForm({ topics }: { topics: Topic[] }) {
                   {topic.name}
                 </option>
               ))}
-              <option value={NEW_TOPIC}>New topic…</option>
+              {canCreateTopic && <option value={NEW_TOPIC}>New topic…</option>}
             </select>
           </label>
         )}
