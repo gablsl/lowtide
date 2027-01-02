@@ -70,7 +70,7 @@ It has four layers, and each one only knows the layers it needs:
 | Package | What it has | It can use |
 |---|---|---|
 | `domain` | Feeds, topics, articles, the account, the expected errors, and interfaces for the outside world | Nothing else |
-| `application` | The use cases: follow a source, organize topics, refresh, mark as read, today's edition, sign up and log in | `domain` |
+| `application` | The use cases: follow a source, organize topics, refresh, mark as read or as a favorite, today's edition, sign up and log in | `domain` |
 | `infrastructure` | PostgreSQL, HTTP and the hourly schedule | `application`, `domain` |
 | `web` | The REST endpoints, and which ones are open | `application`, `domain` |
 
@@ -94,14 +94,15 @@ web/proxy.ts     runs before every page, and sends whoever has no login to /logi
 | `GET /api/v1/feeds` | Lists the sources | 200 |
 | `POST /api/v1/feeds` | Follows a source, in a topic that exists: `{"url": "github.blog", "topicId": 1}`, or in a new one: `{"url": "github.blog", "newTopic": "Games"}` | 201, 400, 404, 409, 422 |
 | `PATCH /api/v1/feeds/{id}` | Pauses, resumes or changes the topic: `{"enabled": false}`, `{"topicId": 2}` | 200, 400, 404 |
-| `DELETE /api/v1/feeds/{id}` | Removes the source and its articles | 204, 404 |
+| `DELETE /api/v1/feeds/{id}` | Removes the source and its articles, except the favorites | 204, 404 |
 | `POST /api/v1/feeds/refresh` | Checks every active source now | 200 |
 | `GET /api/v1/topics` | Lists the topics | 200 |
 | `GET /api/v1/topics/{slug}/articles?page=1` | The articles of a topic, 30 at a time | 200, 404 |
 | `POST /api/v1/topics` | Creates a topic: `{"name": "Games"}` | 201, 400, 409 |
 | `PATCH /api/v1/topics/{id}` | Renames it, and its `slug` changes too | 200, 400, 404, 409 |
 | `DELETE /api/v1/topics/{id}` | Deletes it, if it has no sources | 204, 404, 409 |
-| `PATCH /api/v1/articles/{id}` | Marks an article as read or not: `{"read": true}` | 204, 400, 404 |
+| `PATCH /api/v1/articles/{id}` | Marks an article as read or as a favorite, or not: `{"read": true}`, `{"favorite": true}` | 204, 400, 404 |
+| `GET /api/v1/favorites?page=1` | The favorite articles, 30 at a time | 200 |
 | `GET /api/v1/account` | *Open.* Says if there is an account, and if signing up needs a setup code | 200 |
 | `POST /api/v1/account` | *Open.* Creates the only account and logs in: `{"email": "...", "password": "...", "setupCode": "..."}` | 201, 400, 403, 409, 429 |
 | `POST /api/v1/session` | *Open.* Logs in: `{"email": "...", "password": "..."}` | 201, 401, 429 |
@@ -124,7 +125,7 @@ A login ends after 14 days without use. [SECURITY.md](SECURITY.md) explains the 
 
 ### Database
 
-Flyway runs the files in `api/src/main/resources/db/migration` in order, each one only once. To change a table, **add a new file** (`V7__...sql`). Never edit one that already ran.
+Flyway runs the files in `api/src/main/resources/db/migration` in order, each one only once. To change a table, **add a new file** (`V8__...sql`). Never edit one that already ran.
 
 ## Develop
 

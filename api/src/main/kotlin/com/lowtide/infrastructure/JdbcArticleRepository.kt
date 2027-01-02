@@ -12,7 +12,7 @@ import java.time.ZoneOffset
 class JdbcArticleRepository(private val jdbc: JdbcClient) : ArticleRepository {
 
     override fun exists(url: String): Boolean =
-        jdbc.sql("select exists (select 1 from articles where url = :url)")
+        jdbc.sql("select exists (select 1 from articles where url = :url and feed_id is not null)")
             .param("url", url)
             .query { row: ResultSet, _: Int -> row.getBoolean(1) }
             .single()
@@ -22,7 +22,9 @@ class JdbcArticleRepository(private val jdbc: JdbcClient) : ArticleRepository {
             """
             insert into articles (feed_id, title, url, excerpt, image_url, published_at)
             values (:feedId, :title, :url, :excerpt, :imageUrl, :publishedAt)
-            on conflict (url) do nothing
+            on conflict (url) do update
+            set feed_id = excluded.feed_id, kept_source = null, kept_topic = null
+            where articles.feed_id is null
             """,
         )
             .param("feedId", feedId)
@@ -38,6 +40,42 @@ class JdbcArticleRepository(private val jdbc: JdbcClient) : ArticleRepository {
             .param("read", read)
             .param("id", id)
             .update() == 1
+
+    override fun setFavorite(id: Long, favorite: Boolean): Boolean {
+        if (!favorite && deleteDetached(id)) return true
+        return jdbc.sql(
+            """
+            update articles
+            set favorited_at = case when :favorite then coalesce(favorited_at, now()) end
+            where id = :id
+            """,
+        )
+            .param("favorite", favorite)
+            .param("id", id)
+            .update() == 1
+    }
+
+    private fun deleteDetached(id: Long): Boolean =
+        jdbc.sql("delete from articles where id = :id and feed_id is null").param("id", id).update() == 1
+
+    override fun findFavorites(skip: Long, limit: Int): List<Article> =
+        jdbc.sql(
+            """
+            select articles.*,
+                   coalesce(feeds.name, articles.kept_source) as source,
+                   coalesce(topics.name, articles.kept_topic) as topic
+            from articles
+            left join feeds on feeds.id = articles.feed_id
+            left join topics on topics.id = feeds.topic_id
+            where articles.favorited_at is not null
+            order by articles.favorited_at desc, articles.id desc
+            limit :limit offset :skip
+            """,
+        )
+            .param("limit", limit)
+            .param("skip", skip)
+            .query { row: ResultSet, _: Int -> row.toArticle() }
+            .list()
 
     override fun findByTopic(topicId: Long, skip: Long, limit: Int): List<Article> =
         jdbc.sql(

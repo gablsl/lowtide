@@ -6,6 +6,7 @@ import com.lowtide.domain.NewFeed
 import com.lowtide.domain.Topic
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Repository
+import org.springframework.transaction.annotation.Transactional
 import java.sql.ResultSet
 import java.time.OffsetDateTime
 import kotlin.jvm.optionals.getOrNull
@@ -78,8 +79,38 @@ class JdbcFeedRepository(private val jdbc: JdbcClient) : FeedRepository {
             .update()
     }
 
-    override fun delete(id: Long): Boolean =
-        jdbc.sql("delete from feeds where id = :id").param("id", id).update() == 1
+    @Transactional
+    override fun delete(id: Long): Boolean {
+        detachFavorites(id)
+        return jdbc.sql("delete from feeds where id = :id").param("id", id).update() == 1
+    }
+
+    private fun detachFavorites(feedId: Long) {
+        jdbc.sql(
+            """
+            delete from edition_articles
+            using articles
+            where articles.id = edition_articles.article_id
+              and articles.feed_id = :feedId
+              and articles.favorited_at is not null
+            """,
+        )
+            .param("feedId", feedId)
+            .update()
+        jdbc.sql(
+            """
+            update articles
+            set feed_id = null, kept_source = feeds.name, kept_topic = topics.name
+            from feeds
+            join topics on topics.id = feeds.topic_id
+            where feeds.id = :feedId
+              and articles.feed_id = feeds.id
+              and articles.favorited_at is not null
+            """,
+        )
+            .param("feedId", feedId)
+            .update()
+    }
 
     private fun ResultSet.toFeed() = Feed(
         id = getLong("id"),

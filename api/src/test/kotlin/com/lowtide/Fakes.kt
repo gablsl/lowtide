@@ -93,11 +93,18 @@ class FakeArticleRepository : ArticleRepository {
 
     val byTopic = mutableMapOf<Long, List<Article>>()
 
-    override fun setRead(id: Long, read: Boolean): Boolean {
+    override fun setRead(id: Long, read: Boolean) = change(id) { it.copy(read = read) }
+
+    override fun setFavorite(id: Long, favorite: Boolean) = change(id) { it.copy(favorite = favorite) }
+
+    private fun change(id: Long, edit: (Article) -> Article): Boolean {
         val exists = byTopic.values.flatten().any { it.id == id }
-        byTopic.replaceAll { _, articles -> articles.map { if (it.id == id) it.copy(read = read) else it } }
+        byTopic.replaceAll { _, articles -> articles.map { if (it.id == id) edit(it) else it } }
         return exists
     }
+
+    override fun findFavorites(skip: Long, limit: Int) =
+        byTopic.values.flatten().filter { it.favorite }.drop(skip.toInt()).take(limit)
 
     override fun findByTopic(topicId: Long, skip: Long, limit: Int) =
         byTopic[topicId].orEmpty().drop(skip.toInt()).take(limit)
@@ -172,7 +179,7 @@ fun aFeed(
 
 fun anArticle(id: Long, feedId: Long = 1, topic: String = "Tech", publishedAt: Instant) = Article(
     id, feedId, source = "Blog $feedId", topic, title = "Article $id", url = "https://blog.example/$id",
-    excerpt = "", imageUrl = null, publishedAt, read = false,
+    excerpt = "", imageUrl = null, publishedAt, read = false, favorite = false,
 )
 
 fun rss(title: String, vararg days: Int): String {

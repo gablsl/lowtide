@@ -1,5 +1,6 @@
 package com.lowtide.web
 
+import com.lowtide.application.FavoritesPage
 import com.lowtide.application.TopicPage
 import com.lowtide.domain.Article
 import com.lowtide.domain.Feed
@@ -34,7 +35,10 @@ data class FeedResponse(
     val lastError: String?,
 )
 
-data class UpdateArticleRequest(val read: Boolean)
+data class UpdateArticleRequest(val read: Boolean? = null, val favorite: Boolean? = null) {
+    @get:AssertTrue
+    val hasAChange: Boolean get() = read != null || favorite != null
+}
 
 data class ArticleResponse(
     val id: Long,
@@ -46,9 +50,12 @@ data class ArticleResponse(
     val imageUrl: String?,
     val publishedAt: Instant,
     val read: Boolean,
+    val favorite: Boolean,
 )
 
 data class EditionResponse(val articles: List<ArticleResponse>)
+
+data class FavoritesResponse(val articles: List<ArticleResponse>, val hasOlder: Boolean)
 
 data class TopicPageResponse(val topic: TopicResponse, val articles: List<ArticleResponse>, val hasOlder: Boolean)
 
@@ -58,7 +65,10 @@ fun Topic.toResponse() = TopicResponse(id, name, slug)
 
 fun TopicPage.toResponse() = TopicPageResponse(topic.toResponse(), articles.map { it.toResponse() }, hasOlder)
 
-fun Article.toResponse() = ArticleResponse(id, source, topic, title, url, excerpt, imageUrl, publishedAt, read)
+fun FavoritesPage.toResponse() = FavoritesResponse(articles.map { it.toResponse() }, hasOlder)
+
+fun Article.toResponse() =
+    ArticleResponse(id, source, topic, title, url, excerpt, imageUrl, publishedAt, read, favorite)
 
 data class AccountStatusResponse(val exists: Boolean, val needsSetupCode: Boolean)
 
