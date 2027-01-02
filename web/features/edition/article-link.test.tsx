@@ -15,6 +15,7 @@ const article = {
   imageUrl: null,
   publishedAt: "2026-12-24T12:00:00Z",
   read: false,
+  favorite: false,
 };
 
 beforeEach(() => {

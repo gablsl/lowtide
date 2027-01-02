@@ -1,12 +1,13 @@
 import { ArticleLink } from "./article-link";
 import { ArticleMeta, ArticleTitle } from "./article-text";
 import { Cover } from "./cover";
+import { FavoriteButton } from "./favorite-button";
 import type { Article } from "./types";
 
 export function Highlight({ article }: { article: Article }) {
   return (
-    <article>
-      <ArticleLink article={article} className="animate-surface block">
+    <article className="animate-surface relative">
+      <ArticleLink article={article} className="block">
         <div className="relative">
           <Cover loadFirst src={article.imageUrl} className="aspect-video w-full rounded-t-2xl" />
           <div className="absolute inset-x-0 -bottom-px top-0 bg-linear-to-t from-sea via-sea/70 via-35% to-transparent to-75%" />
@@ -19,6 +20,7 @@ export function Highlight({ article }: { article: Article }) {
           <ArticleMeta article={article} />
         </div>
       </ArticleLink>
+      <FavoriteButton article={article} />
     </article>
   );
 }

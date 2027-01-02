@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ApiDown } from "@/components/api-down";
+import { FavoritesLink } from "@/components/favorites-link";
+import { HeaderLinks } from "@/components/header-links";
 import { QuietPage } from "@/components/quiet-page";
-import { SettingsLink } from "@/components/settings-link";
 import { SiteHeader } from "@/components/site-header";
 import { Welcome } from "@/components/welcome";
 import { getEdition } from "@/features/edition/api";
@@ -48,7 +49,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <SiteHeader>{!hasNoSources && <SettingsLink />}</SiteHeader>
+      <SiteHeader>{hasNoSources ? <FavoritesLink /> : <HeaderLinks />}</SiteHeader>
       {!hasNoSources && <TopicNav topics={topics} current={null} />}
 
       <main className="mx-auto max-w-6xl px-5 pt-2 md:px-8 md:pt-6">

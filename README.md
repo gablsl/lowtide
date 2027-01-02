@@ -12,6 +12,7 @@ Normal news sites show whatever gets clicks, and a lot of it is bad news. Lowtid
 - **A fair edition.** Topics take turns, and so do the sources inside each topic, so a busy one doesn't hide the others. Articles older than 14 days stay out.
 - **No repeated titles.** Some sites give every update the same title, so only the newest one of each source appears.
 - **Read articles don't come back.** One you opened is dimmed, and the home page never shows it on another day. The page of its topic keeps it.
+- **Favorites stay.** Use the bookmark on a cover to keep an article. It is never deleted while it is a favorite, even if you remove its source.
 - **Updates by itself**, when it starts and then every hour.
 - **Pause or remove** sources in Settings, and see which ones failed.
 - **One broken site never stops the others.**

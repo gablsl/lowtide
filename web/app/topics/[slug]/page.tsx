@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ApiDown } from "@/components/api-down";
+import { HeaderLinks } from "@/components/header-links";
+import { PageLinks } from "@/components/page-links";
 import { QuietPage } from "@/components/quiet-page";
-import { SettingsLink } from "@/components/settings-link";
 import { SiteHeader } from "@/components/site-header";
 import { getTopicPage } from "@/features/edition/api";
 import { ArticleGrid } from "@/features/edition/article-grid";
@@ -36,8 +37,6 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   return { title: (await load(props))?.topic.name };
 }
 
-const PAGE_LINK = "rounded-lg bg-shallow px-5 py-3 font-semibold transition-colors hover:bg-ripple";
-
 export default async function TopicPage(props: Props) {
   const [found, topics] = await Promise.all([load(props), getTopics().catch(() => [])]);
 
@@ -69,27 +68,14 @@ export default async function TopicPage(props: Props) {
   return (
     <>
       <SiteHeader>
-        <SettingsLink />
+        <HeaderLinks />
       </SiteHeader>
       {nav}
 
       <main className="mx-auto max-w-6xl px-5 pb-20 pt-2 md:px-8 md:pt-6">
         <h1 className="mb-10 font-serif text-5xl font-medium tracking-tight break-words">{topic.name}</h1>
         <ArticleGrid articles={articles} />
-        {(page > 1 || hasOlder) && (
-          <nav aria-label="Pages" className="mt-16 flex flex-wrap justify-between gap-4">
-            {page > 1 && (
-              <Link href={`${topicPath(topic.slug)}?page=${page - 1}`} className={PAGE_LINK}>
-                Newer articles
-              </Link>
-            )}
-            {hasOlder && (
-              <Link href={`${topicPath(topic.slug)}?page=${page + 1}`} className={`ml-auto ${PAGE_LINK}`}>
-                Older articles
-              </Link>
-            )}
-          </nav>
-        )}
+        <PageLinks path={topicPath(topic.slug)} page={page} hasOlder={hasOlder} />
       </main>
     </>
   );

@@ -64,7 +64,7 @@ Use version 0.1 for a week first. Then choose **one** item, starting with what b
 - [x] Can be installed on a phone (it needs HTTPS)
 - [x] Login with Spring Security, for one account
 - [ ] **More SQL tests:** `ApiWithDatabaseTest` uses a real PostgreSQL, but only covers the login and the repeated titles.
-- [ ] **Favorites:** articles that are never deleted. The API keeps them, and the page still needs a button.
+- [x] Favorites, which are never deleted, even when their source is removed
 - [ ] **HTTPS** with Caddy or Nginx in front of the page
 - [ ] **Backups** of the database
 
